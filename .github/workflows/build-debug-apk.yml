@@ -46,20 +46,21 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Use preinstalled Android SDK
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          api-level: 34
+          build-tools: 34.0.0
+
+      - name: Verify Android SDK installation
         shell: bash
         run: |
           set -euo pipefail
-          test -n "${ANDROID_HOME:-}"
+          export ANDROID_HOME=${ANDROID_HOME:-$HOME/Android/sdk}
+          test -n "$ANDROID_HOME"
           command -v sdkmanager
           echo "Android SDK: $ANDROID_HOME"
           sdkmanager --version
-
-      - name: Install Android SDK 34
-        shell: bash
-        run: |
-          set -euo pipefail
-          sdkmanager --install 'platforms;android-34' 'build-tools;34.0.0'
           test -f "$ANDROID_HOME/platforms/android-34/android.jar"
           test -x "$ANDROID_HOME/build-tools/34.0.0/apksigner"
           test -x "$ANDROID_HOME/build-tools/34.0.0/aapt"
@@ -80,6 +81,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          export ANDROID_HOME=${ANDROID_HOME:-$HOME/Android/sdk}
           APK=app/build/outputs/apk/debug/app-debug.apk
           test -s "$APK"
           "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify --verbose --print-certs "$APK" | tee apk-signature-report.txt

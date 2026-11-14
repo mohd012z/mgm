@@ -1,0 +1,8 @@
+plugins { id 'com.android.application' version '8.1.4' }
+android {
+ namespace 'com.mgm'
+ compileSdk 34
+ defaultConfig { applicationId 'com.mgm'; minSdk 24; targetSdk 34; versionCode 2; versionName '1.1-diagnostic' }
+ buildTypes { release { minifyEnabled false } }
+ compileOptions { sourceCompatibility JavaVersion.VERSION_1_8; targetCompatibility JavaVersion.VERSION_1_8 }
+}

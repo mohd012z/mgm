@@ -1,13 +1,28 @@
-# MGM Diagnostics — Manual debug APK build
+# MGM Diagnostics — research-only build instructions
 
-1. Create a separate research branch in your GitHub repository (do not commit to `main`).
-2. Upload this project and `.github/workflows/build-debug-apk.yml` to that branch.
-3. GitHub Actions > MGM Diagnostics - Build Debug APK > Run workflow > select the research branch.
-4. Wait for the build and verification job to pass. Download the `MGM-Diagnostics-debug-apk` artifact from the run.
-5. Unzip the artifact and install `app-debug.apk` on Android after reviewing its source and package name.
+## Preconditions
+- Branch: `research/mgm-android-build`; `main` must remain unchanged.
+- The workflow uses `workflow_dispatch` only and has a branch guard.
+- GitHub normally requires a manually dispatched workflow file to exist on the repository's default branch for UI/API discoverability. Since the workflow exists only on the research branch, the Run workflow button may not appear. Do **not** move the workflow to `main` without separate approval.
+- No CI build has been run. Compilation, signature validity and installation are unverified.
 
-The workflow is **manual-only** (`workflow_dispatch`), requires no secrets, does not deploy, and does not invoke game modification. GitHub may require the workflow to exist on the default branch before its manual dispatch UI is available. Do not modify `main` merely to enable it; use an authorized alternative build environment if necessary.
+## Toolchain
+JDK 17; Android Gradle Plugin 8.1.4; Gradle 8.4; compile SDK 34; build-tools 34.0.0.
 
-Free-tier note: GitHub Actions usage, artifact storage and account eligibility are subject to GitHub's current limits. This workflow does not enable billing, but cannot guarantee zero cost for every account. Debug APKs are signed automatically by Android Gradle tooling with a generated debug key. A future rebuild may use a different debug certificate and may not update the existing installation without uninstalling it first.
+## Offline / alternate build
+In a machine with the Android SDK and Gradle 8.4 installed:
+```sh
+gradle --no-daemon :app:assembleDebug
+```
+The expected output after a successful build is `app/build/outputs/apk/debug/app-debug.apk`.
 
-The archive has no Gradle wrapper, so the workflow provisions Gradle 8.4. The signing check requires APK Signature Scheme v2, supported by minSdk 24. The job checks signature validity and SHA-256 but does not perform on-device installation or runtime tests.
+## CI controls and cost
+- Explicit read-only repository permissions; checkout credentials are not persisted.
+- No deployment, no release signing key, no secrets, no automatic schedule, no external notifications.
+- Runner timeout: 20 minutes; artifact retention: 1 day; Gradle action caching disabled.
+- GitHub billing, usage limits and free-minute availability depend on the repository/account and can change. This configuration does **not** guarantee zero cost. Check account billing/usage limits before authorizing execution.
+- Debug signing is for testing only. Rebuilding with a different debug certificate may prevent updating an installed APK.
+- Signature and manifest checks do not substitute for Android device install and launch tests.
+
+## Build verification
+If a future authorized run succeeds, download the `MGM-Diagnostics-debug-apk` artifact, check SHA-256, inspect `apk-signature-report.txt`, and test install/launch on an Android device.

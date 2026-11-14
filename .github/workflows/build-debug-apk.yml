@@ -40,8 +40,14 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+      - name: Use preinstalled Android SDK
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "${ANDROID_HOME:-}"
+          command -v sdkmanager
+          echo "Android SDK: $ANDROID_HOME"
+          sdkmanager --version
 
       - name: Install Android SDK 34
         shell: bash

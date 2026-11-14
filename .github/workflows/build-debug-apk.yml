@@ -121,6 +121,8 @@ jobs:
           echo '### MGM Diagnostics build failed' >> "$GITHUB_STEP_SUMMARY"
           echo 'Inspect the failed step logs. No artifact upload attempted.' >> "$GITHUB_STEP_SUMMARY"
 
+      - name: Upload failure log (optional)
+        if: failure()
         uses: actions/upload-artifact@v4
         with:
           name: MGM-Diagnostics-failure-log

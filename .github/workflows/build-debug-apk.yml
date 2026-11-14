@@ -2,6 +2,12 @@ name: MGM Diagnostics - Build Debug APK
 
 on:
   workflow_dispatch:
+    inputs:
+      upload_artifact:
+        description: 'Attempt APK artifact upload (requires available Actions artifact quota)'
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -88,7 +94,19 @@ jobs:
           grep -Fq "launchable-activity: name='com.mgm.MgmLauncher'" apk-manifest-report.txt
           sha256sum "$APK" | tee apk-sha256.txt
 
-      - name: Upload verified APK
+      - name: Report verified local APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo '### MGM Diagnostics build verification' >> "$GITHUB_STEP_SUMMARY"
+          echo 'APK compiled and locally verified on the runner.' >> "$GITHUB_STEP_SUMMARY"
+          echo 'SHA-256:' >> "$GITHUB_STEP_SUMMARY"
+          cat apk-sha256.txt >> "$GITHUB_STEP_SUMMARY"
+          echo 'Artifact upload is optional because GitHub Actions artifact storage quota may be exhausted.' >> "$GITHUB_STEP_SUMMARY"
+          echo 'Without a successful artifact upload, the APK is not downloadable from this run.' >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload verified APK (optional)
+        if: ${{ inputs.upload_artifact == true }}
         uses: actions/upload-artifact@v4
         with:
           name: MGM-Diagnostics-debug-apk
@@ -101,8 +119,13 @@ jobs:
           if-no-files-found: error
           retention-days: 1
 
-      - name: Upload build log on failure
+      - name: Report failure without artifact storage
         if: failure()
+        shell: bash
+        run: |
+          echo '### MGM Diagnostics build failed' >> "$GITHUB_STEP_SUMMARY"
+          echo 'Inspect the failed step logs. No artifact upload attempted.' >> "$GITHUB_STEP_SUMMARY"
+
         uses: actions/upload-artifact@v4
         with:
           name: MGM-Diagnostics-failure-log

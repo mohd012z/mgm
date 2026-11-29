@@ -1,3 +1,5 @@
+> Current revision: V6.0 adaptive grid. See [V60.md](V60.md). The following describes the V5.8 baseline, with Android runtime testing still pending.
+
 # MGM Replay 5.8 — collapsible overlay
 Independent completed-session replay only; no game process injection, memory access, live capture, game automation or future-roll prediction. This is source, not a compiled APK.
 

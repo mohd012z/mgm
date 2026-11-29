@@ -1,4 +1,4 @@
-name: MGM V5.8 replay overlay APK
+name: MGM V6.0 replay overlay APK
 on:
   workflow_dispatch:
 permissions:
@@ -25,7 +25,7 @@ jobs:
         run: bash v58/scripts/build-apk.sh
       - uses: actions/upload-artifact@v4
         with:
-          name: MGM-V58-verified-debug
+          name: MGM-V60-verified-debug
           path: v58/verified/
           retention-days: 1
           if-no-files-found: error

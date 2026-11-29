@@ -1,0 +1,24 @@
+// Run from the repository root: node tests/dice_history_lab.test.cjs
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const vm = require("node:vm");
+const html = fs.readFileSync("app/src/main/assets/dice_history_lab.html","utf8");
+const code = html.split("<script>")[1].split('const key="mgm.dice.history.v1"')[0];
+const E = vm.runInNewContext(code+"\nE");
+const rows = Array.from({length:40},(_,i)=>({timestamp:new Date(1760000000000+i*1000).toISOString(),total:i<28?6:7,source:"recording"}));
+assert.equal(E.parse(E.csv(rows)).length,40);
+assert.throws(()=>E.validate([{...rows[0],total:13}]));
+assert.throws(()=>E.validate([rows[0],rows[0]]));
+assert.throws(()=>E.validate([rows[1],rows[0]]));
+assert.throws(()=>E.parse("total\n7"));
+assert.equal(E.evaluate(rows.slice(0,29),"recording"),null);
+assert.equal(E.evaluate(rows,"synthetic"),null);
+const m=E.evaluate(rows,"recording");
+assert.equal(m.train,28);
+assert.equal(m.test,12);
+assert.equal(m.modelAccuracy,0);
+assert.equal(m.baselineAccuracy,1);
+assert.ok(Number.isFinite(m.modelLogLoss)&&Number.isFinite(m.baselineLogLoss));
+assert.throws(()=>E.validate([{...rows[0],source:"unknown"}]));
+assert.throws(()=>E.validate([{...rows[0],timestamp:"2026-02-30T00:00:00.000Z"}]));
+console.log("14 assertions passed");

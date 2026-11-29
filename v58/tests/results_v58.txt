@@ -1,0 +1,35 @@
+26 assertions passed
+180px: Normal→HR→Normal→Unknown, 8/11/8/8, separate icons, fit and restore PASS
+220px: Normal→HR→Normal→Unknown, 8/11/8/8, separate icons, fit and restore PASS
+280px: Normal→HR→Normal→Unknown, 8/11/8/8, separate icons, fit and restore PASS
+320px: Normal→HR→Normal→Unknown, 8/11/8/8, separate icons, fit and restore PASS
+180px: wrap 121 → 164 → 121 CSS px PASS
+220px: wrap 121 → 164 → 121 CSS px PASS
+280px: wrap 125 → 170 → 125 CSS px PASS
+320px: wrap 125 → 170 → 125 CSS px PASS
+test_black (__main__.TestVision.test_black) ... ok
+test_blank (__main__.TestVision.test_blank) ... ok
+test_faces_rotations (__main__.TestVision.test_faces_rotations) ... ok
+test_missing (__main__.TestVision.test_missing) ... ok
+test_wrong_pattern (__main__.TestVision.test_wrong_pattern) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.005s
+
+OK
+dedicated icon: PASS
+hidden by default: PASS
+tap opens: PASS
+minimize: PASS
+drag both: PASS
+tap versus drag: PASS
+44 dp native height: PASS
+hidden WebView: PASS
+transparent bubble background: PASS
+saved state: PASS
+measurement paused while hidden: PASS
+no JS bridge: PASS
+network blocked: PASS
+only overlay and FGS permissions: PASS
+vector XML parse: PASS
+15 static checks passed; native runtime NOT tested

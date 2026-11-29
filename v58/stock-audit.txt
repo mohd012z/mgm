@@ -1,0 +1,13 @@
+assets/AssetBundles/Android/dlc/diceskins/dice_classic.unity3d | 327636 bytes | SHA256 54415fc3a2bc85269e7aaff16021178b591cf34ae5767a50297b559502c8fc91
+assets/AssetBundles/Android/features/dice.unity3d | 296533 bytes | SHA256 a0309c3a6421341dfef311bbd64453530dcd3a5e5baad030ba5a7c3e425c906e
+assets/AssetBundles/Android/globals/dice.unity3d | 415083 bytes | SHA256 fe4bd8514e3539a154778174cd0d35aecfcd04d069edee2804f8e419d243ab08
+assets/AssetBundles/Android/globals/dooberparticles/dice.unity3d | 333126 bytes | SHA256 35b724f6c806b53cd70bc7d1ed001dca38c85eb72f9172dd66c46cbddf0827bc
+assets/bin/Data/Managed/Metadata/global-metadata.dat | 32832932 bytes | SHA256 c50177ee5fbb2f6616ee92d86641b456fde015456b68785ec287407b24f4ca55
+lib/arm64-v8a/libil2cpp.so | 140328040 bytes | SHA256 fcb93c77b038ace0b0133eb5d62af5085023d86cc25907ae8a84000e443853cb
+Class:                             ELF64
+Type:                              DYN (Shared object file)
+Machine:                           AArch64
+lib/arm64-v8a/libunity.so | 24228912 bytes | SHA256 9d220854e6427fa170ee62836fefe3e319da633e6094b199a4e002fea1e899f9
+Class:                             ELF64
+Type:                              DYN (Shared object file)
+Machine:                           AArch64

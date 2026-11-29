@@ -1,0 +1,13 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'com.msa.rollobserver'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'com.msa.rollobserver58'
+        minSdk 26
+        targetSdk 34
+        versionCode 58
+        versionName '5.8'
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}

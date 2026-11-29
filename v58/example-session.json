@@ -1,0 +1,105 @@
+{
+  "id": "example-55",
+  "source": "synthetic",
+  "rolls": [
+    {
+      "seq": 1,
+      "time": 1760000000000,
+      "a": 1,
+      "b": 3,
+      "multiplier": 1,
+      "tile": "railroad",
+      "mode": "normal"
+    },
+    {
+      "seq": 2,
+      "time": 1760000001000,
+      "a": 2,
+      "b": 4,
+      "multiplier": 2,
+      "tile": "property",
+      "mode": "normal"
+    },
+    {
+      "seq": 3,
+      "time": 1760000002000,
+      "a": 3,
+      "b": 5,
+      "multiplier": 3,
+      "tile": "chance",
+      "mode": "normal"
+    },
+    {
+      "seq": 4,
+      "time": 1760000003000,
+      "a": 4,
+      "b": 6,
+      "multiplier": 5,
+      "tile": "chest",
+      "mode": "normal"
+    },
+    {
+      "seq": 5,
+      "time": 1760000004000,
+      "a": 5,
+      "b": 1,
+      "multiplier": 10,
+      "tile": "railroad",
+      "mode": "normal"
+    },
+    {
+      "seq": 6,
+      "time": 1760000005000,
+      "a": 6,
+      "b": 2,
+      "multiplier": 20,
+      "tile": "property",
+      "mode": "normal"
+    },
+    {
+      "seq": 7,
+      "time": 1760000006000,
+      "a": 1,
+      "b": 3,
+      "multiplier": 50,
+      "tile": "chance",
+      "mode": "normal"
+    },
+    {
+      "seq": 8,
+      "time": 1760000007000,
+      "a": 2,
+      "b": 4,
+      "multiplier": 100,
+      "tile": "chest",
+      "mode": "normal"
+    },
+    {
+      "seq": 9,
+      "time": 1760000008000,
+      "a": 3,
+      "b": 5,
+      "multiplier": 200,
+      "tile": "railroad",
+      "mode": "high"
+    },
+    {
+      "seq": 10,
+      "time": 1760000009000,
+      "a": 4,
+      "b": 6,
+      "multiplier": 500,
+      "tile": "property",
+      "mode": "high"
+    },
+    {
+      "seq": 11,
+      "time": 1760000010000,
+      "a": 5,
+      "b": 1,
+      "multiplier": 1000,
+      "tile": "chance",
+      "mode": "high"
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+Raw case-insensitive byte occurrence counts, not recovered executable functions.
+MYS/MGS/BearMod: all archive entries ending .dex or .so; stock: global-metadata.dat inside base APK.
+Patterns: high[ _-]?roller, next[ _-]?rolls?, multiplier, grid[ _-]?size, transparency
+MYS Hub S_3.0.88.apk: 15 scanned files; 8,14,97,0,8
+MGSManager_1.2.0_1791260404.apk: 5 scanned files; 2,6,53,2,6
+bearmode_install.apk: 1 scanned file; 0,0,0,0,0
+MONOPOLY+GO!_1.82.0_APKPure (1).xapk: 1 metadata file; 21,2,1028,18,13
+Counts include duplicates; scopes differ. FGO not supplied. No game function addresses or runtime verification.

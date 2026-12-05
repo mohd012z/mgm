@@ -6,8 +6,8 @@ android {
         applicationId 'com.msa.rollobserver58'
         minSdk 26
         targetSdk 34
-        versionCode 60
-        versionName '6.0'
+        versionCode 66
+        versionName '6.6'
     }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
 }

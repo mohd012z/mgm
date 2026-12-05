@@ -1,4 +1,4 @@
-name: MGM V6.0 replay overlay APK
+name: MGM V66 offline simulation and replay APK
 on:
   workflow_dispatch:
 permissions:
@@ -21,11 +21,13 @@ jobs:
           cache-disabled: true
       - name: Install build prerequisites
         run: sdkmanager 'platforms;android-34' 'build-tools;34.0.0'
+      - name: Verify scripted preview and event atlas
+        run: node v58/tests/scripted-preview-v66.test.js
       - name: Compile and verify
         run: bash v58/scripts/build-apk.sh
       - uses: actions/upload-artifact@v4
         with:
-          name: MGM-V60-verified-debug
+          name: MGM-V66-verified-debug
           path: v58/verified/
           retention-days: 1
           if-no-files-found: error

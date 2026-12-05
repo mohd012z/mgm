@@ -1,0 +1,188 @@
+{
+  "title": "MGM PakMono 30 icon raster reference",
+  "source": "User-provided 1181596.jpg (visual labels, not native game event verification)",
+  "size": 30,
+  "implementation": "Inventory only; original raster sprite not yet added to GitHub because current write integration supports UTF-8 source files, not binary image uploads",
+  "icons": [
+    {
+      "index": 0,
+      "name": "chance",
+      "proposed_ui_event_family": "CHANCE",
+      "provenance": "visual label; event family is UX grouping, not behavioral validation"
+    },
+    {
+      "index": 1,
+      "name": "community_chest",
+      "proposed_ui_event_family": "CHEST",
+      "provenance": "visual label; event family is UX grouping, not behavioral validation"
+    },
+    {
+      "index": 2,
+      "name": "corner_10",
+      "proposed_ui_event_family": "BOARD",
+      "provenance": "visual label; event family is UX grouping, not behavioral validation"
+    },
+    {
+      "index": 3,
+      "name": "corner_20",
+      "proposed_ui_event_family": "BOARD",
+      "provenance": "visual label; event family is UX grouping, not behavioral validation"
+    },
+    {
+      "index": 4,
+      "name": "corner_30",
+      "proposed_ui_event_family": "BOARD",
+      "provenance": "visual label; event family is UX grouping, not behavioral validation"
+    },
+    {
+      "index": 5,
+      "name": "dd_attack",
+      "proposed_ui_event_family": "ATTACK",
+      "provenance": "visual label; event family is UX grouping, not behavioral validation"
+    },
+    {
+      "index": 6,
+      "name": "dd_bags",
+      "proposed_ui_event_family": "LOOT",
+      "provenance": "visual label; event family is UX grouping, not behavioral validation"
+    },
+    {
+      "index": 7,
+      "name": "dd_coins",
+      "proposed_ui_event_family": "LOOT",
+      "provenance": "visual label; event family is UX grouping, not behavioral validation"
+    },
+    {
+      "index": 8,
+      "name": "dd_event",
+      "proposed_ui_event_family": "MINI",
+      "provenance": "visual label; event family is UX grouping, not behavioral validation"
+    },
+    {
+      "index": 9,
+      "name": "dd_event_double",
+      "proposed_ui_event_family": "MINI",
+      "provenance": "visual label; event family is UX grouping, not behavioral validation"
+    },
+    {
+      "index": 10,
+      "name": "dd_event_triple",
+      "proposed_ui_event_family": "MINI",
+      "provenance": "visual label; event family is UX grouping, not behavioral validation"
+    },
+    {
+      "index": 11,
+      "name": "dd_joker",
+      "proposed_ui_event_family": "MINI",
+      "provenance": "visual label; event family is UX grouping, not behavioral validation"
+    },
+    {
+      "index": 12,
+      "name": "dd_menu_logo",
+      "proposed_ui_event_family": "MINI",
+      "provenance": "visual label; event family is UX grouping, not behavioral validation"
+    },
+    {
+      "index": 13,
+      "name": "dd_nothing",
+      "proposed_ui_event_family": "MINI",
+      "provenance": "visual label; event family is UX grouping, not behavioral validation"
+    },
+    {
+      "index": 14,
+      "name": "dd_rob",
+      "proposed_ui_event_family": "ATTACK",
+      "provenance": "visual label; event family is UX grouping, not behavioral validation"
+    },
+    {
+      "index": 15,
+      "name": "dd_rolls",
+      "proposed_ui_event_family": "DICE",
+      "provenance": "visual label; event family is UX grouping, not behavioral validation"
+    },
+    {
+      "index": 16,
+      "name": "dd_rps",
+      "proposed_ui_event_family": "MINI",
+      "provenance": "visual label; event family is UX grouping, not behavioral validation"
+    },
+    {
+      "index": 17,
+      "name": "dd_shields",
+      "proposed_ui_event_family": "SHIELD",
+      "provenance": "visual label; event family is UX grouping, not behavioral validation"
+    },
+    {
+      "index": 18,
+      "name": "dd_steal",
+      "proposed_ui_event_family": "ATTACK",
+      "provenance": "visual label; event family is UX grouping, not behavioral validation"
+    },
+    {
+      "index": 19,
+      "name": "dd_unknown",
+      "proposed_ui_event_family": "MINI",
+      "provenance": "visual label; event family is UX grouping, not behavioral validation"
+    },
+    {
+      "index": 20,
+      "name": "menu_logo",
+      "proposed_ui_event_family": "BOARD",
+      "provenance": "visual label; event family is UX grouping, not behavioral validation"
+    },
+    {
+      "index": 21,
+      "name": "pickup_quest",
+      "proposed_ui_event_family": "PICKUP",
+      "provenance": "visual label; event family is UX grouping, not behavioral validation"
+    },
+    {
+      "index": 22,
+      "name": "pickup_shields",
+      "proposed_ui_event_family": "SHIELD",
+      "provenance": "visual label; event family is UX grouping, not behavioral validation"
+    },
+    {
+      "index": 23,
+      "name": "pickup_special_currency",
+      "proposed_ui_event_family": "PICKUP",
+      "provenance": "visual label; event family is UX grouping, not behavioral validation"
+    },
+    {
+      "index": 24,
+      "name": "special_cell",
+      "proposed_ui_event_family": "BOARD",
+      "provenance": "visual label; event family is UX grouping, not behavioral validation"
+    },
+    {
+      "index": 25,
+      "name": "tax1",
+      "proposed_ui_event_family": "CHARGE",
+      "provenance": "visual label; event family is UX grouping, not behavioral validation"
+    },
+    {
+      "index": 26,
+      "name": "tax2",
+      "proposed_ui_event_family": "CHARGE",
+      "provenance": "visual label; event family is UX grouping, not behavioral validation"
+    },
+    {
+      "index": 27,
+      "name": "tax3",
+      "proposed_ui_event_family": "CHARGE",
+      "provenance": "visual label; event family is UX grouping, not behavioral validation"
+    },
+    {
+      "index": 28,
+      "name": "tax4",
+      "proposed_ui_event_family": "CHARGE",
+      "provenance": "visual label; event family is UX grouping, not behavioral validation"
+    },
+    {
+      "index": 29,
+      "name": "train",
+      "proposed_ui_event_family": "RAIL",
+      "provenance": "visual label; event family is UX grouping, not behavioral validation"
+    }
+  ]
+}

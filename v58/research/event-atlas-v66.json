@@ -1,0 +1,167 @@
+{
+  "provenance": "MGO_1.82.0_DICE_byname_offset.txt and MGO_1.82.0_DICE_ids_full.txt; reported identifiers, not independent behavior verification",
+  "events": [
+    {
+      "id": "DICE",
+      "name": "Dice roll",
+      "icon": "🎲",
+      "context": "DICE_ROLL_CONTEXT",
+      "method": "BoardStateLogic.GetRandom",
+      "limit": "Context identifier reported; outcome unverified",
+      "status": "identifier reported"
+    },
+    {
+      "id": "SCRIPT",
+      "name": "Scripted rolls",
+      "icon": "📜",
+      "context": "BoardState.ScriptedRolls",
+      "method": "get_ScriptedRolls / set_ScriptedRolls",
+      "limit": "List<int> reported; sequence encoding unverified",
+      "status": "identifier reported"
+    },
+    {
+      "id": "BOARD",
+      "name": "Board movement",
+      "icon": "🧭",
+      "context": "BoardState.TokenPosition",
+      "method": "get_TokenPosition / set_TokenPosition",
+      "limit": "Board state members reported; movement rules unverified",
+      "status": "identifier reported"
+    },
+    {
+      "id": "CHANCE",
+      "name": "Chance cards",
+      "icon": "🎴",
+      "context": "CHANCE_GENERATION_CONTEXT",
+      "method": "ChanceCardLogic.DrawCard",
+      "limit": "Reported context and method names; draw result unverified",
+      "status": "identifier reported"
+    },
+    {
+      "id": "CHEST",
+      "name": "Community chest",
+      "icon": "🎁",
+      "context": "BoardToCommunityChest",
+      "method": "Chance/Chest related identifiers",
+      "limit": "Event class names present; exact execution not recovered",
+      "status": "identifier reported"
+    },
+    {
+      "id": "JAIL",
+      "name": "Jail / escape",
+      "icon": "🔒",
+      "context": "ESCAPE_JAIL_CONTEXT",
+      "method": "EscapeJailService",
+      "limit": "Reported context; dice behavior unverified",
+      "status": "identifier reported"
+    },
+    {
+      "id": "CHARGE",
+      "name": "Charge / rent",
+      "icon": "💸",
+      "context": "CHARGE_CONTEXT",
+      "method": "RentDueLogic.CalculateRentDue",
+      "limit": "Reported context and class; settlement logic unverified",
+      "status": "identifier reported"
+    },
+    {
+      "id": "PICKUP",
+      "name": "Pickups",
+      "icon": "🪙",
+      "context": "PICKUP_GENERATION_CONTEXT",
+      "method": "Pickup-related identifier list",
+      "limit": "Reported context; tile distribution unverified",
+      "status": "identifier reported"
+    },
+    {
+      "id": "BUILD",
+      "name": "Houses",
+      "icon": "🏠",
+      "context": "BUILD_HOUSES_CONTEXT",
+      "method": "BoardState.TIleStates",
+      "limit": "Reported context; upgrade outcomes unverified",
+      "status": "identifier reported"
+    },
+    {
+      "id": "SHIELD",
+      "name": "Shield changes",
+      "icon": "🛡️",
+      "context": "BoardShieldSwap",
+      "method": "BoardShieldSwap",
+      "limit": "Identifier present; event trigger unverified",
+      "status": "identifier reported"
+    },
+    {
+      "id": "ATTACK",
+      "name": "Board attacks",
+      "icon": "⚔️",
+      "context": "BoardRaidAttackTrackers",
+      "method": "BoardRaidAttackTrackers",
+      "limit": "Identifier present; attack algorithm unverified",
+      "status": "identifier reported"
+    },
+    {
+      "id": "RAIL",
+      "name": "Railroads",
+      "icon": "🚆",
+      "context": "BoardCompleteRailroadMarker",
+      "method": "Railroad-related identifiers",
+      "limit": "Identifier present; landing outcome unverified",
+      "status": "identifier reported"
+    },
+    {
+      "id": "WHEEL",
+      "name": "Wheels / rewards",
+      "icon": "🎡",
+      "context": "WHEEL_WEDGE_REWARD_CONTEXT",
+      "method": "SpinRandomStates",
+      "limit": "Reported context and board member; result unverified",
+      "status": "identifier reported"
+    },
+    {
+      "id": "COOP",
+      "name": "Co-op events",
+      "icon": "🤝",
+      "context": "COOP_STATE",
+      "method": "CoopEventLogic.GetRandom",
+      "limit": "Reported context and class; rewards unverified",
+      "status": "identifier reported"
+    },
+    {
+      "id": "MINI",
+      "name": "Minigames",
+      "icon": "🧩",
+      "context": "MINIGAME_RACE_CONTEXT",
+      "method": "MINIGAME_DIG / MINIGAME_PLINKO_CONTEXT",
+      "limit": "Reported context keys; algorithms unverified",
+      "status": "identifier reported"
+    },
+    {
+      "id": "LOOT",
+      "name": "Loot and rewards",
+      "icon": "💎",
+      "context": "LOOT_GENERATOR_CONTEXT",
+      "method": "LootUnwrapper.GenerateLoot",
+      "limit": "Reported context; drop odds unverified",
+      "status": "identifier reported"
+    },
+    {
+      "id": "TUTOR",
+      "name": "Tutorial / startup",
+      "icon": "📘",
+      "context": "TUTORIAL_CONTEXT",
+      "method": "STARTUP_CONTEXT",
+      "limit": "Reported context keys; scripting rules unverified",
+      "status": "identifier reported"
+    },
+    {
+      "id": "CARDS",
+      "name": "Card deck",
+      "icon": "🃏",
+      "context": "NextChanceCards",
+      "method": "ChanceDeckService",
+      "limit": "Identifiers reported; deck sequencing unverified",
+      "status": "identifier reported"
+    }
+  ]
+}

@@ -5,12 +5,12 @@
     {
       "id": "launcher",
       "path": "app/src/main/java/com/mgm/MgmLauncher.java",
-      "blob": "ad2ee724d9adaa66b8f7f549ae8250762ef095e2"
+      "blob": "ac0a9da489b7407c4bcac9bf91a9133d314bce76"
     },
     {
       "id": "history",
       "path": "app/src/main/assets/dice_history_lab.html",
-      "blob": "bb061ab2c8cee3e488bdcf2aaf9b6ba3f5ad6d22"
+      "blob": "b65d3f2f172ad71ec58b6911cafa27bd9445623a"
     },
     {
       "id": "scriptrolls",
@@ -26,6 +26,11 @@
       "id": "observer",
       "path": "app/src/main/assets/observed-rolls.js",
       "blob": "42dbd3ef6bd9d12af289bdae03a7a7a4628b365f"
+    },
+    {
+      "id": "localhook",
+      "path": "app/src/main/assets/local-hook.js",
+      "blob": "85a2957587ac7e68d09368a476846ce6dbd997e2"
     }
   ],
   "edges": [
@@ -52,6 +57,18 @@
       "to": "scriptrolls",
       "status": "planned",
       "evidence": "Standalone legacy module not loaded"
+    },
+    {
+      "from": "launcher",
+      "to": "localhook",
+      "status": "verified",
+      "evidence": "onPageFinished evaluates MgmLocalHook.enable on local origin"
+    },
+    {
+      "from": "history",
+      "to": "localhook",
+      "status": "verified",
+      "evidence": "Embedded local-hook.js; wraps MgmRollLab and records completed observations"
     }
   ]
 }

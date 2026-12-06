@@ -73,7 +73,7 @@ public final class MgmLauncher extends Activity {
   lab.setWebViewClient(new WebViewClient() {
    @Override public void onPageFinished(WebView view, String url) {
     if (view != lab || !"https://mgm.invalid/".equals(url)) return;
-    view.evaluateJavascript("(function(){if(window.__mgmDiagnostics)return;window.__mgmDiagnostics=true;document.addEventListener('error',function(){console.warn('MGM resource error');},true);return 'MGM local instrumentation ready';})()", result -> {
+    view.evaluateJavascript("(function(){if(window.__mgmDiagnostics)return;window.__mgmDiagnostics=true;document.addEventListener('error',function(){console.warn('MGM resource error');},true);if(!window.MgmLocalHook)return 'MGM local hook unavailable';var result=window.MgmLocalHook.enable();window.renderLocalHook();return result;})()", result -> {
      if (view == lab) android.util.Log.i("MGM", "Local WebView instrumentation: " + result);
     });
    }

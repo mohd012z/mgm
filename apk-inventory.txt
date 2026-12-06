@@ -1,0 +1,10 @@
+Archive:  owned-lab/app/build/outputs/apk/debug/app-debug.apk
+  Length      Date    Time    Name
+---------  ---------- -----   ----
+       56  1981-01-01 01:01   META-INF/com/android/build/gradle/app-metadata.properties
+      564  1981-01-01 01:01   classes.dex
+     7960  1981-01-01 01:01   classes2.dex
+     2132  1981-01-01 01:01   AndroidManifest.xml
+       40  1981-01-01 01:01   resources.arsc
+---------                     -------
+    10752                     5 files

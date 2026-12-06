@@ -10,12 +10,22 @@
     {
       "id": "history",
       "path": "app/src/main/assets/dice_history_lab.html",
-      "blob": "12b14136b5e5959b998899985e4fa9cb322afa8a"
+      "blob": "f7cdb8768552fbd94b38717fe33b696f8e3a8e36"
     },
     {
       "id": "scriptrolls",
       "path": "app/src/main/assets/scriptrolls.js",
       "blob": "4b62fd9f83e2a91a4ecdf9f63e1f526ad8eb2519"
+    },
+    {
+      "id": "rolllab",
+      "path": "app/src/main/assets/roll-lab.js",
+      "blob": "eabd43ee243729f1b16066822bc1fdfc6fa8410d"
+    },
+    {
+      "id": "observer",
+      "path": "app/src/main/assets/observed-rolls.js",
+      "blob": "42dbd3ef6bd9d12af289bdae03a7a7a4628b365f"
     }
   ],
   "edges": [
@@ -27,9 +37,21 @@
     },
     {
       "from": "history",
+      "to": "rolllab",
+      "status": "verified",
+      "evidence": "Embedded MgmRollLab.create"
+    },
+    {
+      "from": "history",
+      "to": "observer",
+      "status": "verified",
+      "evidence": "Embedded MgmObservedRolls.create"
+    },
+    {
+      "from": "history",
       "to": "scriptrolls",
       "status": "planned",
-      "evidence": "Not wired in inspected source"
+      "evidence": "Standalone legacy module not loaded"
     }
   ]
 }

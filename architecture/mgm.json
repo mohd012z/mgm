@@ -10,7 +10,7 @@
     {
       "id": "history",
       "path": "app/src/main/assets/dice_history_lab.html",
-      "blob": "b65d3f2f172ad71ec58b6911cafa27bd9445623a"
+      "blob": "a3fb8429491cd745e6d859c1e49b62e84ac3f5b9"
     },
     {
       "id": "scriptrolls",
@@ -68,7 +68,7 @@
       "from": "history",
       "to": "localhook",
       "status": "verified",
-      "evidence": "Embedded local-hook.js; wraps MgmRollLab and records completed observations"
+      "evidence": "Embedded local hook; records completed observations; read-only local preview is independent of consumption."
     }
   ]
 }

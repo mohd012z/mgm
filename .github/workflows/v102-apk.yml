@@ -24,6 +24,8 @@ jobs:
       - name: Native regression
         run: g++ -std=c++17 -O2 -Wall -Wextra -Werror -pthread v102/native_test.cpp -o /tmp/native_test && /tmp/native_test
       - uses: android-actions/setup-android@v3
+        with:
+          packages: ''
       - name: Android prerequisites
         run: sdkmanager 'platforms;android-34' 'build-tools;34.0.0' 'ndk;26.1.10909125' 'cmake;3.22.1'
       - name: Compile

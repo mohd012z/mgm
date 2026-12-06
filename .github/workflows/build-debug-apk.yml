@@ -50,6 +50,7 @@ jobs:
         run: |
           node architecture/validate.mjs
           node tests/roll-lab.test.cjs
+          node tests/v63-reference.cjs
 
       - name: Set up Java 17
         uses: actions/setup-java@v4
@@ -98,6 +99,14 @@ jobs:
           set -euo pipefail
           APK=app/build/outputs/apk/debug/app-debug.apk
           test -s "$APK"
+          unzip -t "$APK"
+          for entry in AndroidManifest.xml classes.dex assets/dice_history_lab.html assets/roll-lab.js assets/scriptrolls.js assets/observed-rolls.js; do
+            unzip -p "$APK" "$entry" > /tmp/mgm-apk-entry
+            test -s /tmp/mgm-apk-entry
+          done
+          cmp app/src/main/assets/dice_history_lab.html <(unzip -p "$APK" assets/dice_history_lab.html)
+          stat -c "APK bytes: %s" "$APK"
+          unzip -l "$APK" | tee apk-inventory.txt
           "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify --verbose --print-certs "$APK" | tee apk-signature-report.txt
           grep -Eq 'Verified using v2 scheme.*: true' apk-signature-report.txt
           "$ANDROID_HOME/build-tools/34.0.0/aapt" dump badging "$APK" | tee apk-manifest-report.txt
@@ -127,6 +136,8 @@ jobs:
           EXPORT_DIR="$(mktemp -d)"
           cp app/build/outputs/apk/debug/app-debug.apk "$EXPORT_DIR/MGM-Diagnostics-debug.apk"
           cp apk-sha256.txt "$EXPORT_DIR/SHA256SUMS.txt"
+          cp apk-inventory.txt "$EXPORT_DIR/inventory.txt"
+          printf "%s\n" "$GITHUB_SHA" > "$EXPORT_DIR/source-commit.txt"
           cp apk-signature-report.txt "$EXPORT_DIR/signature.txt"
           cp apk-manifest-report.txt "$EXPORT_DIR/manifest.txt"
           git -C "$EXPORT_DIR" init -q

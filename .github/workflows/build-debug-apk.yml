@@ -51,6 +51,7 @@ jobs:
           node architecture/validate.mjs
           node tests/roll-lab.test.cjs
           node tests/v63-reference.cjs
+          node tests/local-hook.test.cjs
 
       - name: Set up Java 17
         uses: actions/setup-java@v4
@@ -100,7 +101,7 @@ jobs:
           APK=app/build/outputs/apk/debug/app-debug.apk
           test -s "$APK"
           unzip -t "$APK"
-          for entry in AndroidManifest.xml classes.dex assets/dice_history_lab.html assets/roll-lab.js assets/scriptrolls.js assets/observed-rolls.js; do
+          for entry in AndroidManifest.xml classes.dex assets/dice_history_lab.html assets/roll-lab.js assets/scriptrolls.js assets/observed-rolls.js assets/local-hook.js; do
             unzip -p "$APK" "$entry" > /tmp/mgm-apk-entry
             test -s /tmp/mgm-apk-entry
           done

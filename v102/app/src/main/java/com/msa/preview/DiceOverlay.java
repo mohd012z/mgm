@@ -1,0 +1,18 @@
+package com.msa.preview;
+import android.app.*;
+import android.content.*;
+import android.graphics.PixelFormat;
+import android.os.*;
+import android.provider.Settings;
+import android.view.*;
+import android.widget.*;
+public final class DiceOverlay extends Service {
+ private WindowManager wm; private WindowManager.LayoutParams lp; private LinearLayout root; private boolean expanded; private int x=16,y=120;
+ private int dp(int n){return Math.round(n*getResources().getDisplayMetrics().density);}
+ public IBinder onBind(Intent i){return null;}
+ public void onCreate(){super.onCreate();NotificationManager nm=getSystemService(NotificationManager.class);nm.createNotificationChannel(new NotificationChannel("dice","Local dice overlay",NotificationManager.IMPORTANCE_LOW));startForeground(102,new Notification.Builder(this,"dice").setSmallIcon(android.R.drawable.ic_dialog_info).setContentTitle("MGM local dice simulator").build());wm=getSystemService(WindowManager.class);if(!Settings.canDrawOverlays(this)){stopSelf();return;}lp=new WindowManager.LayoutParams(-2,-2,WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,PixelFormat.TRANSLUCENT);lp.gravity=Gravity.TOP|Gravity.LEFT;lp.x=x;lp.y=y;root=new LinearLayout(this);root.setOrientation(1);root.setBackgroundColor(0xff18232e);render();try{wm.addView(root,lp);}catch(RuntimeException e){android.util.Log.e("MGM","Overlay failed",e);stopSelf();}}
+ private void clamp(){android.graphics.Rect b=new android.graphics.Rect();wm.getDefaultDisplay().getRectSize(b);lp.x=Math.max(0,Math.min(lp.x,b.width()-root.getWidth()));lp.y=Math.max(0,Math.min(lp.y,b.height()-root.getHeight()));}
+ private void render(){root.removeAllViews();Button handle=new Button(this);handle.setText(expanded?"🎲  Local next rolls  ▾":"🎲");root.addView(handle,new LinearLayout.LayoutParams(dp(expanded?280:56),dp(56)));handle.setOnClickListener(v->{expanded=!expanded;render();root.post(()->{if(root.isAttachedToWindow()){clamp();wm.updateViewLayout(root,lp);}});});handle.setOnTouchListener(new View.OnTouchListener(){float sx,sy;int ox,oy;boolean moved;public boolean onTouch(View v,android.view.MotionEvent e){switch(e.getActionMasked()){case MotionEvent.ACTION_DOWN:sx=e.getRawX();sy=e.getRawY();ox=lp.x;oy=lp.y;moved=false;return true;case MotionEvent.ACTION_MOVE:float dx=e.getRawX()-sx,dy=e.getRawY()-sy;if(Math.hypot(dx,dy)>ViewConfiguration.get(DiceOverlay.this).getScaledTouchSlop())moved=true;if(moved){lp.x=ox+Math.round(dx);lp.y=oy+Math.round(dy);clamp();wm.updateViewLayout(root,lp);}return true;case MotionEvent.ACTION_UP:if(!moved)v.performClick();return true;case MotionEvent.ACTION_CANCEL:return true;default:return true;}}});if(!expanded)return;
+ TextView label=new TextView(this);label.setTextColor(-1);label.setText("Synthetic sequence • not live game data");root.addView(label);try{int[] rolls=NativeLab.nextEight();for(int row=0;row<2;row++){LinearLayout line=new LinearLayout(this);for(int col=0;col<4;col++){int i=row*4+col;TextView cell=new TextView(this);cell.setTextColor(-1);cell.setGravity(Gravity.CENTER);cell.setText("#"+(i+1)+"\n"+rolls[i]);line.addView(cell,new LinearLayout.LayoutParams(dp(70),dp(58)));}root.addView(line);}Button next=new Button(this);next.setText("Simulate roll");next.setOnClickListener(v->{NativeLab.commit();render();});root.addView(next);}catch(LinkageError e){label.setText("Native library unavailable");}Button close=new Button(this);close.setText("Close overlay");close.setOnClickListener(v->stopSelf());root.addView(close);}
+ public void onDestroy(){if(root!=null&&root.isAttachedToWindow())wm.removeView(root);super.onDestroy();}
+}

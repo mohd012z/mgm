@@ -71,6 +71,12 @@ public final class MgmLauncher extends Activity {
   lab.getSettings().setMixedContentMode(android.webkit.WebSettings.MIXED_CONTENT_NEVER_ALLOW);
   lab.setWebChromeClient(new WebChromeClient());
   lab.setWebViewClient(new WebViewClient() {
+   @Override public void onPageFinished(WebView view, String url) {
+    if (view != lab || !"https://mgm.invalid/".equals(url)) return;
+    view.evaluateJavascript("(function(){if(window.__mgmDiagnostics)return;window.__mgmDiagnostics=true;document.addEventListener('error',function(){console.warn('MGM resource error');},true);return 'MGM local instrumentation ready';})()", result -> {
+     if (view == lab) android.util.Log.i("MGM", "Local WebView instrumentation: " + result);
+    });
+   }
    @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) { return true; }
    @Override public boolean shouldOverrideUrlLoading(WebView view, String url) { return true; }
    @Override public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {

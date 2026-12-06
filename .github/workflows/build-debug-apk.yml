@@ -18,15 +18,15 @@ concurrency:
 
 jobs:
   build:
-    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/research/mgm-android-build'
+    if: github.ref == 'refs/heads/research/mgm-v103-unified-observer'
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
       - name: Checkout MGM research source
         uses: actions/checkout@v4
         with:
-          ref: research/mgm-android-build
-          persist-credentials: true
+          ref: ${{ github.sha }}
+          persist-credentials: false
 
       - name: Validate checkout and build inputs
         shell: bash
@@ -38,6 +38,7 @@ jobs:
           test -f app/src/main/AndroidManifest.xml
           test -f app/src/main/java/com/mgm/MgmLauncher.java
           grep -Fq "applicationId 'com.mgm'" app/build.gradle
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           echo "MGM source checkout: $(git rev-parse HEAD)"
 
       - name: Set up Java 17

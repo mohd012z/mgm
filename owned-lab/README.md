@@ -1,0 +1,2 @@
+# MSA Owned Android Lab
+Standalone Java reference port of the owned C# lab. Offline, no permissions, no external game access. Separate preview and explicit local roll; scripted pairs first and seeded Xorshift64 fallback. No Unity, IL2CPP, JNI or native hooking is claimed. Local Java engine tests run before APK build. The debug APK is for research only. The UI resets on recreation. Modulo mapping is illustrative, not security-grade randomness.

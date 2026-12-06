@@ -41,6 +41,16 @@ jobs:
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           echo "MGM source checkout: $(git rev-parse HEAD)"
 
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Validate research architecture and roll engines
+        run: |
+          node architecture/validate.mjs
+          node tests/roll-lab.test.cjs
+
       - name: Set up Java 17
         uses: actions/setup-java@v4
         with:

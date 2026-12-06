@@ -29,7 +29,15 @@ jobs:
       - name: Android prerequisites
         run: sdkmanager 'platforms;android-34' 'build-tools;34.0.0' 'ndk;26.1.10909125' 'cmake;3.22.1'
       - name: Compile
-        run: gradle -p v102 :app:assembleDebug
+        run: |
+          for attempt in 1 2 3; do
+            if gradle -p v102 :app:assembleDebug > build.log 2>&1; then cat build.log; exit 0; fi
+            cat build.log
+            if ! grep -Eq 'status code 429|Too Many Requests' build.log; then exit 1; fi
+            if [ "$attempt" -eq 3 ]; then exit 1; fi
+            sleep $((attempt * 60))
+          done
+          exit 1
       - name: Verify
         run: |
           mkdir verified

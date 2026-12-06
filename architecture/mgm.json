@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "scope": "static source snapshot",
+  "nodes": [
+    {
+      "id": "launcher",
+      "path": "app/src/main/java/com/mgm/MgmLauncher.java",
+      "blob": "ad2ee724d9adaa66b8f7f549ae8250762ef095e2"
+    },
+    {
+      "id": "history",
+      "path": "app/src/main/assets/dice_history_lab.html",
+      "blob": "12b14136b5e5959b998899985e4fa9cb322afa8a"
+    },
+    {
+      "id": "scriptrolls",
+      "path": "app/src/main/assets/scriptrolls.js",
+      "blob": "4b62fd9f83e2a91a4ecdf9f63e1f526ad8eb2519"
+    }
+  ],
+  "edges": [
+    {
+      "from": "launcher",
+      "to": "history",
+      "status": "verified",
+      "evidence": "getAssets().open(\"dice_history_lab.html\")"
+    },
+    {
+      "from": "history",
+      "to": "scriptrolls",
+      "status": "planned",
+      "evidence": "Not wired in inspected source"
+    }
+  ]
+}

@@ -49,6 +49,7 @@ public final class ScreenDetails {
    for(EventObserver.Word w:words)if(in(w,.04,.43,.96,.82)&&PRICE.matcher(w.text.trim()).matches())prices.add(w.text.trim().toUpperCase(Locale.ROOT));
    if(free||prices.size()>=2)matches.add(state(EventObserver.Mode.SHOP,"Free offer: "+(free?"visible":"unconfirmed")+"\nDisplayed RM prices: "+(prices.isEmpty()?"unknown":String.join(", ",prices))+"\nNo purchase or claim automation"));
   }
+  if(has(words,"FRIENDS",.25,.17,.75,.35)&&has(words,"LEADERBOARD",.10,.25,.95,.55))matches.add(state(EventObserver.Mode.FRIENDS,"Friends screen · dice capture paused"));
   Set<Integer> fix=new HashSet<>();
   for(EventObserver.Word w:words)if(in(w,0,.81,1,.88)&&norm(w.text).equals("FIX"))fix.add(Math.min(4,(int)(w.x*5)));
   if(fix.size()>=3){
@@ -56,6 +57,8 @@ public final class ScreenDetails {
    long sum=0;List<String> items=new ArrayList<>();for(long n:prices.values()){sum+=n;items.add(fmt(n));}
    matches.add(state(EventObserver.Mode.LANDMARK_REPAIR,"Visible FIX cards: "+fix.size()+"\nCosts: "+(items.isEmpty()?"unknown":String.join(" · ",items))+"\n"+(prices.size()==5&&fix.size()==5?"Total repair cost: ":"Readable subtotal: ")+fmt(sum)));
   }
+  if(fix.isEmpty()){boolean city=false;int costs=0;for(EventObserver.Word w:words){if(in(w,.05,.90,.95,.97)&&norm(w.text).matches("[A-Z ]{2,25} [0-9]{1,2} 30"))city=true;if(in(w,0,.86,1,.93)&&norm(w.text).matches("[0-9]{1,4}( [0-9]{1,2})?K"))costs++;}if(city&&costs>=3)matches.add(state(EventObserver.Mode.LANDMARK_BUILD,"Landmark build screen · dice capture paused"));}
+  if(has(words,"CHANCE",.15,.30,.85,.65)&&has(words,"COLLECT",.15,.30,.90,.75))matches.add(state(EventObserver.Mode.CHANCE,"Chance reward visible · collect manually"));
   return matches.size()==1?matches.get(0):matches.isEmpty()?null:EventObserver.UNKNOWN;
  }
 }

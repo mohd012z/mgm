@@ -3,7 +3,7 @@ import java.util.*;
 import java.util.regex.*;
 /** Visible screen classification only; no game process access. */
 public final class EventObserver {
- public enum Mode { UNKNOWN, BOARD, SHUTDOWN, BANK_HEIST, CHANCE, COMMUNITY_CHEST, JAIL, WHEEL, PARTNERS, DIG, PEG_E, RACE, REWARD, QUICK_WINS, SHOP, LANDMARK_REPAIR }
+ public enum Mode { UNKNOWN, BOARD, SHUTDOWN, BANK_HEIST, CHANCE, COMMUNITY_CHEST, JAIL, WHEEL, PARTNERS, DIG, PEG_E, RACE, REWARD, QUICK_WINS, SHOP, LANDMARK_REPAIR, LANDMARK_BUILD, FRIENDS }
  public static final class Word {
   public final String text; public final double x,y;
   public Word(String t,double x,double y){this.text=t;this.x=x;this.y=y;}

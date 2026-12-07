@@ -25,7 +25,7 @@ public final class ScreenDetails {
    // Read only explicit amounts in the prize region, not decorative dice, doors or player names.
    List<Long> rows=new ArrayList<>();for(EventObserver.Word w:words)if(in(w,.48,.245,.98,.405)){Long n=amount(w.text);if(n!=null)rows.add(n);}
    String d=rows.isEmpty()?"Prize amount unknown":"Highest readable prize: "+fmt(Collections.max(rows))+"\nReadable amount labels: "+rows.size();
-   matches.add(state(EventObserver.Mode.BANK_HEIST,d+"\nOther tiers / concealed doors: unknown"));
+   matches.add(state(EventObserver.Mode.BANK_HEIST,d+"\nOther tiers / concealed doors: unknown\nNo verified best door. Choose manually.\nMatch three revealed symbols."));
   }
   if(has(words,"SWITCH OPPONENT",.18,.87,.82,1)){
    matches.add(state(EventObserver.Mode.SHUTDOWN,"Opponent-selection screen\nVisible targets only; no target selection"));
@@ -36,11 +36,12 @@ public final class ScreenDetails {
    for(EventObserver.Word w:words){if(!in(w,.06,.32,.94,.94))continue;String text=w.text.trim(),n=norm(text);Matcher m=PROGRESS.matcher(text),t=TIMER.matcher(text);
     if(w.y<.52&&m.matches()&&Long.parseLong(m.group(1))<=Long.parseLong(m.group(2))&&Long.parseLong(m.group(2))>0)progress.add(m.group(1)+"/"+m.group(2));
     if(t.matches())timers.add(t.group(1));
-    if(w.y<.52&&n.matches("ROLL [0-9]{1,6} TIMES?"))tasks.add(n);
+    if(w.y<.52&&TaskGuide.isTask(n))tasks.add(n);
     if(n.matches("COMPLETE QUICK WIN [12]"))locks.add(n);
     if(n.matches("DAY [1-7] OF 7"))days.add(n);
    }
-   matches.add(state(EventObserver.Mode.QUICK_WINS,(tasks.size()==1?tasks.iterator().next():"Task unknown")+"\nProgress: "+(progress.size()==1?progress.iterator().next():"unknown")+"\nTime left: "+(timers.size()==1?timers.iterator().next():"unknown")+"\nLocked task labels: "+locks.size()+(days.size()==1?"\n"+days.iterator().next():"")));
+   String task=tasks.size()==1?tasks.iterator().next():null;String pr=progress.size()==1?progress.iterator().next():null;
+   matches.add(state(EventObserver.Mode.QUICK_WINS,(task==null?"Task unknown":task)+"\nProgress: "+(pr==null?"unknown":pr)+"\nTime left: "+(timers.size()==1?timers.iterator().next():"unknown")+"\nLocked task labels: "+locks.size()+(days.size()==1?"\n"+days.iterator().next():"")+"\n"+TaskGuide.guide(task,pr)));
   }
   boolean shop=has(words,"ROLLS",.23,.25,.77,.43);
   if(shop){

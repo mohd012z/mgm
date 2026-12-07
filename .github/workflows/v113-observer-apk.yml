@@ -1,4 +1,4 @@
-name: MGM V124 observer APK
+name: MGM V125 observer APK
 on:
   push:
     branches: [staging/mgm-v113-observer-cloud]
@@ -38,6 +38,8 @@ jobs:
           java -cp /tmp/mgm-tests OverlayLayoutTest | tee overlay-test.txt
           javac -cp /tmp/mgm-tests -d /tmp/mgm-tests v113/app/src/main/java/com/msa/mgmobserve/RollGrid.java v113/tests/RollGridTest.java
           java -cp /tmp/mgm-tests RollGridTest | tee grid-test.txt
+          javac -cp /tmp/mgm-tests -d /tmp/mgm-tests v113/tests/AutoControlTest.java
+          java -cp /tmp/mgm-tests AutoControlTest | tee control-test.txt
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
@@ -71,7 +73,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir verified
-          APK=verified/MGM-V124-Observer-debug.apk
+          APK=verified/MGM-V125-Observer-debug.apk
           cp v113/app/build/outputs/apk/debug/app-debug.apk "$APK"
           unzip -t "$APK"
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs "$APK" | tee verified/signature.txt
@@ -81,7 +83,7 @@ jobs:
           cmp v113/app/src/main/assets/completed_dice.html <(unzip -p "$APK" assets/completed_dice.html)
           (cd verified && sha256sum *.apk > SHA256SUMS.txt)
           printf '%s\n' "$GITHUB_SHA" > verified/source-commit.txt
-          cp recognition-test.txt event-test.txt screen-test.txt task-test.txt auto-test.txt overlay-test.txt grid-test.txt verified/
+          cp recognition-test.txt event-test.txt screen-test.txt task-test.txt auto-test.txt overlay-test.txt grid-test.txt control-test.txt verified/
       - name: Publish verified APK to isolated build branch
         env:
           GH_TOKEN: ${{ github.token }}
@@ -95,5 +97,5 @@ jobs:
           BRANCH="builds/mgm-v113-observer-$GITHUB_RUN_ID"
           AUTH="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
           git -C verified -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $AUTH" push "https://github.com/$GITHUB_REPOSITORY.git" "HEAD:refs/heads/$BRANCH"
-          echo "APK download: https://github.com/$GITHUB_REPOSITORY/raw/refs/heads/$BRANCH/MGM-V124-Observer-debug.apk" >> "$GITHUB_STEP_SUMMARY"
+          echo "APK download: https://github.com/$GITHUB_REPOSITORY/raw/refs/heads/$BRANCH/MGM-V125-Observer-debug.apk" >> "$GITHUB_STEP_SUMMARY"
           cat verified/SHA256SUMS.txt >> "$GITHUB_STEP_SUMMARY"

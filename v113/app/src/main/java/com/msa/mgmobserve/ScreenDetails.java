@@ -20,8 +20,12 @@ public final class ScreenDetails {
  }
  static EventObserver.State detect(List<EventObserver.Word> words){
   List<EventObserver.State> matches=new ArrayList<>();
-  boolean heist=has(words,"MATCH 3 TO STEAL",.20,.12,.80,.38)||has(words,"MATCH THREE TO STEAL",.20,.12,.80,.38);
+  if(has(words,"SESSION ENDED",.12,.05,.88,.48))return state(EventObserver.Mode.SESSION_ENDED,"Session ended · observation paused");
+  if(has(words,"ROLL DOUBLES",.15,.18,.85,.58)&&has(words,"ROLL",.25,.70,.75,.92))return state(EventObserver.Mode.JAIL,"Roll doubles challenge · play manually");
+  if(has(words,"BANK HEIST",.10,.16,.90,.62))matches.add(state(EventObserver.Mode.BANK_HEIST,"Bank Heist screen · prize not yet readable"));
+  boolean heist=has(words,"MATCH 3 TO STEAL",.20,.12,.80,.38)||has(words,"MATCH THREE TO STEAL",.20,.12,.80,.38)||(has(words,"LARGE HEIST",.25,.20,.95,.55)&&has(words,"SMALL HEIST",.25,.20,.95,.55));
   if(heist){
+   matches.removeIf(x->x.mode==EventObserver.Mode.BANK_HEIST);
    // Read only explicit amounts in the prize region, not decorative dice, doors or player names.
    List<Long> rows=new ArrayList<>();for(EventObserver.Word w:words)if(in(w,.48,.245,.98,.405)){Long n=amount(w.text);if(n!=null)rows.add(n);}
    String d=rows.isEmpty()?"Prize amount unknown":"Highest readable prize: "+fmt(Collections.max(rows))+"\nReadable amount labels: "+rows.size();

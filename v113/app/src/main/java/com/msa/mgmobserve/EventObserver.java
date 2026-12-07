@@ -3,7 +3,7 @@ import java.util.*;
 import java.util.regex.*;
 /** Visible screen classification only; no game process access. */
 public final class EventObserver {
- public enum Mode { UNKNOWN, BOARD, SHUTDOWN, BANK_HEIST, CHANCE, COMMUNITY_CHEST, JAIL, WHEEL, PARTNERS, DIG, PEG_E, RACE, REWARD, QUICK_WINS, SHOP, LANDMARK_REPAIR, LANDMARK_BUILD, FRIENDS }
+ public enum Mode { UNKNOWN, BOARD, SHUTDOWN, BANK_HEIST, CHANCE, COMMUNITY_CHEST, JAIL, WHEEL, PARTNERS, DIG, PEG_E, RACE, REWARD, QUICK_WINS, SHOP, LANDMARK_REPAIR, LANDMARK_BUILD, FRIENDS, SESSION_ENDED }
  public static final class Word {
   public final String text; public final double x,y;
   public Word(String t,double x,double y){this.text=t;this.x=x;this.y=y;}
@@ -42,7 +42,7 @@ public final class EventObserver {
  public static State classify(List<Word> words){
   if(words==null||words.size()>512)return UNKNOWN;
   State special=ScreenDetails.detect(words);if(special!=null)return special;
-  List<Word> go=new ArrayList<>();for(Word w:words)if(valid(w)&&w.x>=.27&&w.x<=.73&&w.y>=.70&&w.y<=.89&&norm(w.text).equals("GO"))go.add(w);
+  List<Word> go=new ArrayList<>();for(Word w:words)if(valid(w)&&w.x>=.27&&w.x<=.73&&w.y>=.70&&w.y<=.89&&(norm(w.text).equals("GO")||norm(w.text).equals("GO HOLD FOR AUTO")))go.add(w);
   boolean hud=false;Integer mult=null,inventory=null;int hudMatches=0;
   for(Word g:go){Set<Integer> values=new HashSet<>(),balances=new HashSet<>();boolean inv=false;for(Word w:words){if(!valid(w))continue;
     if(w.x>g.x+.035&&w.x<g.x+.35&&w.y>g.y-.18&&w.y<g.y+.035){Integer v=Recognition.multiplier(w.text);if(v!=null)values.add(v);}

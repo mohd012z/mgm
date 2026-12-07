@@ -8,7 +8,7 @@ public final class AutoDice {
  public static Pair locate(int[] g,int w,int h){
   if(g==null||w<64||h<64||w>480||h>1100||g.length!=w*h)return null;
   // Broad board viewport, never a fixed dice box; excludes GO, WINS, inventory and top HUD.
-  int top=(int)(h*.22),bottom=(int)(h*.70);boolean[] seen=new boolean[g.length];int[] q=new int[g.length];
+  int top=(int)(h*.22),bottom=(int)(h*.755);boolean[] seen=new boolean[g.length];int[] q=new int[g.length];
   int min=Math.max(18,(int)(w*.035)),max=(int)(w*.24),checked=0;List<Die> found=new ArrayList<>();
   for(int start=top*w;start<bottom*w;start++){
    if(seen[start]||g[start]<180)continue;int n=1,k=0,x0=w,y0=h,x1=0,y1=0;seen[start]=true;q[0]=start;
@@ -29,6 +29,7 @@ public final class AutoDice {
  public static final class Tracker {
   private Integer balance,mult;private Pair prior,stablePair,baseline;private long last=-1,armedAt=-1,changedAt=-1;private int stable,empty;
   public void reset(){balance=mult=null;prior=stablePair=baseline=null;last=armedAt=changedAt=-1;stable=empty=0;}
+  public void unavailable(long now,boolean confirmedEvent){if(confirmedEvent||last<0||now-last>1800)reset();}
   public Observation feed(long now,boolean board,Integer inventory,Integer multiplier,Pair pair){
    if(!board||inventory==null||inventory<0||multiplier==null||!Recognition.validMultiplier(multiplier)){reset();return null;}
    if(last>=0&&now<=last)return null;if(last>=0&&now-last>1800)reset();last=now;

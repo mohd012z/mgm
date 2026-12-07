@@ -20,7 +20,7 @@ public final class ScreenDetails {
  }
  static EventObserver.State detect(List<EventObserver.Word> words){
   List<EventObserver.State> matches=new ArrayList<>();
-  boolean heist=has(words,"MATCH 3 TO STEAL",.20,.12,.80,.38);
+  boolean heist=has(words,"MATCH 3 TO STEAL",.20,.12,.80,.38)||has(words,"MATCH THREE TO STEAL",.20,.12,.80,.38);
   if(heist){
    // Read only explicit amounts in the prize region, not decorative dice, doors or player names.
    List<Long> rows=new ArrayList<>();for(EventObserver.Word w:words)if(in(w,.48,.245,.98,.405)){Long n=amount(w.text);if(n!=null)rows.add(n);}
@@ -30,7 +30,7 @@ public final class ScreenDetails {
   if(has(words,"SWITCH OPPONENT",.18,.87,.82,1)){
    matches.add(state(EventObserver.Mode.SHUTDOWN,"Opponent-selection screen\nVisible targets only; no target selection"));
   }
-  boolean quick=has(words,"QUICK WINS",.12,.16,.88,.38)||has(words,"TODAY S QUICK WINS",.12,.16,.88,.38)||has(words,"TODAYS QUICK WINS",.12,.16,.88,.38);
+  boolean quick=has(words,"QUICKWINS",.12,.16,.88,.38)||has(words,"QUICK WINS",.12,.16,.88,.38)||has(words,"TODAY S QUICK WINS",.12,.16,.88,.38)||has(words,"TODAYS QUICK WINS",.12,.16,.88,.38);
   if(quick){
    Set<String> progress=new HashSet<>(),timers=new HashSet<>(),tasks=new HashSet<>(),locks=new HashSet<>(),days=new HashSet<>();
    for(EventObserver.Word w:words){if(!in(w,.06,.32,.94,.94))continue;String text=w.text.trim(),n=norm(text);Matcher m=PROGRESS.matcher(text),t=TIMER.matcher(text);

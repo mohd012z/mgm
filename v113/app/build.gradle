@@ -1,6 +1,6 @@
 plugins { id 'com.android.application' }
 android { namespace 'com.msa.mgmobserve'; compileSdk 35
- defaultConfig { applicationId 'com.msa.mgmobserve'; minSdk 26; targetSdk 34; versionCode 120; versionName '120.0' }
+ defaultConfig { applicationId 'com.msa.mgmobserve'; minSdk 26; targetSdk 34; versionCode 121; versionName '121.0' }
  compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
 }
 dependencies { implementation 'com.google.mlkit:text-recognition:16.0.1' }

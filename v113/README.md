@@ -1,0 +1,6 @@
+# MGM V113 observer + Cloudflare staging
+Separate Android project. No existing NextRoll or preview source changed. No new preview or prediction engine added.
+User-consented screen capture only; three manually calibrated, nonoverlapping normalized rectangles (die 1, die 2, multiplier). ML Kit bundled OCR, pip classifier for front-facing light dice with dark pips, motion gate, draggable/minimizable overlay, completed-roll-only 3D animation. No automatic tap, game memory access, offsets or process modification. No raw frame is saved or transmitted.
+Cloud sync is opt-in, defaults to the isolated MGM staging endpoint, secret entered at runtime and not persisted. Local SQLite queue sends batches of 20 and acknowledges only submitted IDs; unknown multipliers remain null. Failed or conflicting records remain pending. No automatic deployment.
+Build: from v113, use JDK 17, Gradle 8.9, SDK 35, run gradle :app:assembleDebug. Host recognition tests: javac -d /tmp/mgm-tests app/src/main/java/com/msa/mgmobserve/Recognition.java tests/RecognitionTest.java ; java -cp /tmp/mgm-tests RecognitionTest.
+Android capture, calibration, animation integration, device behavior and end-to-end sync are not yet verified. No signed APK produced by this change. Existing workflows untouched. See worker/README.md for deployment and auth.

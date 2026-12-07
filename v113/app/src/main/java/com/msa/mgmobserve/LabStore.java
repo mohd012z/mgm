@@ -8,5 +8,6 @@ final class LabStore extends SQLiteOpenHelper {
  @Override public void onUpgrade(SQLiteDatabase d,int old,int next){throw new IllegalStateException("Unsupported lab migration");}
  static final class Commit {final long seq;final RollGrid.Entry roll;Commit(long s,RollGrid.Entry r){seq=s;roll=r;}}
  synchronized Commit next(int mult){RollGrid.Entry r=new RollGrid.Entry(random.nextInt(6)+1,random.nextInt(6)+1,mult);ContentValues v=new ContentValues();v.put("a",r.a);v.put("b",r.b);v.put("multiplier",mult);v.put("created_at",System.currentTimeMillis());long id=getWritableDatabase().insertOrThrow("lab",null,v);return new Commit(id,r);}
+ synchronized Commit latest(){try(Cursor c=getReadableDatabase().rawQuery("SELECT seq,a,b,multiplier FROM lab ORDER BY seq DESC LIMIT 1",null)){return c.moveToFirst()?new Commit(c.getLong(0),new RollGrid.Entry(c.getInt(1),c.getInt(2),c.getInt(3))):null;}}
  synchronized long[] summary(){try(Cursor c=getReadableDatabase().rawQuery("SELECT COUNT(*),COALESCE(SUM(multiplier),0) FROM lab",null)){if(c.moveToFirst())return new long[]{c.getLong(0),c.getLong(1)};return new long[2];}}
 }

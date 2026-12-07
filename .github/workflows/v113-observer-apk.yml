@@ -47,7 +47,10 @@ jobs:
           javac -cp /tmp/mgm-tests -d /tmp/mgm-tests v113/app/src/main/java/com/msa/mgmobserve/LandingTile.java v113/tests/LandingTileTest.java
           java -cp /tmp/mgm-tests LandingTileTest | tee landing-test.txt
       - name: Sample Dice regression
-        run: node v113/tests/sample-dice.test.mjs | tee sample-test.txt
+        shell: bash
+        run: |
+          set -euo pipefail
+          node v113/tests/sample-dice.test.mjs | tee sample-test.txt
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'

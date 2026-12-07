@@ -1,4 +1,4 @@
-name: MGM V113 observer APK
+name: MGM V114 observer APK
 on:
   push:
     branches: [staging/mgm-v113-observer-cloud]
@@ -61,7 +61,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir verified
-          APK=verified/MGM-V113-Observer-debug.apk
+          APK=verified/MGM-V114-Observer-debug.apk
           cp v113/app/build/outputs/apk/debug/app-debug.apk "$APK"
           unzip -t "$APK"
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs "$APK" | tee verified/signature.txt
@@ -85,5 +85,5 @@ jobs:
           BRANCH="builds/mgm-v113-observer-$GITHUB_RUN_ID"
           AUTH="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
           git -C verified -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $AUTH" push "https://github.com/$GITHUB_REPOSITORY.git" "HEAD:refs/heads/$BRANCH"
-          echo "APK download: https://github.com/$GITHUB_REPOSITORY/raw/refs/heads/$BRANCH/MGM-V113-Observer-debug.apk" >> "$GITHUB_STEP_SUMMARY"
+          echo "APK download: https://github.com/$GITHUB_REPOSITORY/raw/refs/heads/$BRANCH/MGM-V114-Observer-debug.apk" >> "$GITHUB_STEP_SUMMARY"
           cat verified/SHA256SUMS.txt >> "$GITHUB_STEP_SUMMARY"

@@ -2,7 +2,7 @@ package com.msa.mgmobserve;
 import android.content.*;import android.content.pm.*;import android.os.Build;import org.json.JSONObject;import java.net.*;import java.io.*;import java.nio.charset.StandardCharsets;import java.util.*;
 /** Only fixed compatibility codes; no raw OCR, screenshots or game data. */
 final class CompatibilityDoctor {
- static final int VERSION=121;private final SharedPreferences prefs;private final long gameVersion;private long unknownSince=-1;private boolean flagged;
+ static final int VERSION=122;private final SharedPreferences prefs;private final long gameVersion;private long unknownSince=-1;private boolean flagged;
  CompatibilityDoctor(Context c){prefs=c.getSharedPreferences("mgm_compat",0);gameVersion=version(c);enqueue("VERSION_CHECK");}
  static long version(Context c){try{PackageInfo p=c.getPackageManager().getPackageInfo(MainActivity.TARGET,0);return Build.VERSION.SDK_INT>=28?p.getLongVersionCode():p.versionCode;}catch(PackageManager.NameNotFoundException e){return 0;}}
  void observe(long now,boolean known){if(known){if(flagged)enqueue("SCREEN_RECOVERED");unknownSince=-1;flagged=false;}else if(unknownSince<0)unknownSince=now;else if(!flagged&&now-unknownSince>=30000){enqueue("SCREEN_UNRECOGNIZED");flagged=true;}}

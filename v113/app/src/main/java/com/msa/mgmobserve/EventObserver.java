@@ -9,10 +9,10 @@ public final class EventObserver {
   public Word(String t,double x,double y){this.text=t;this.x=x;this.y=y;}
  }
  public static final class State {
-  public final Mode mode; public final Integer multiplier; public final boolean hud; public final String detail;
-  State(Mode m,Integer n,boolean h){this(m,n,h,"");} State(Mode m,Integer n,boolean h,String d){mode=m;multiplier=n;hud=h;detail=d;}
-  @Override public boolean equals(Object o){if(!(o instanceof State))return false;State s=(State)o;return mode==s.mode&&Objects.equals(multiplier,s.multiplier)&&hud==s.hud&&Objects.equals(detail,s.detail);}
-  @Override public int hashCode(){return Objects.hash(mode,multiplier,hud,detail);}
+  public final Mode mode; public final Integer multiplier; public final boolean hud; public final String detail; public final Integer inventory;
+  State(Mode m,Integer n,boolean h){this(m,n,h,"");} State(Mode m,Integer n,boolean h,String d){this(m,n,h,d,null);} State(Mode m,Integer n,boolean h,String d,Integer inv){mode=m;multiplier=n;hud=h;detail=d;inventory=inv;}
+  @Override public boolean equals(Object o){if(!(o instanceof State))return false;State s=(State)o;return mode==s.mode&&Objects.equals(multiplier,s.multiplier)&&hud==s.hud&&Objects.equals(detail,s.detail)&&Objects.equals(inventory,s.inventory);}
+  @Override public int hashCode(){return Objects.hash(mode,multiplier,hud,detail,inventory);}
  }
  public static final State UNKNOWN=new State(Mode.UNKNOWN,null,false);
  private static final Map<String,Mode> TITLES;
@@ -43,13 +43,13 @@ public final class EventObserver {
   if(words==null||words.size()>512)return UNKNOWN;
   State special=ScreenDetails.detect(words);if(special!=null)return special;
   List<Word> go=new ArrayList<>();for(Word w:words)if(valid(w)&&w.x>=.27&&w.x<=.73&&w.y>=.70&&w.y<=.89&&norm(w.text).equals("GO"))go.add(w);
-  boolean hud=false;Integer mult=null;int hudMatches=0;
-  for(Word g:go){Set<Integer> values=new HashSet<>();boolean inv=false;for(Word w:words){if(!valid(w))continue;
+  boolean hud=false;Integer mult=null,inventory=null;int hudMatches=0;
+  for(Word g:go){Set<Integer> values=new HashSet<>(),balances=new HashSet<>();boolean inv=false;for(Word w:words){if(!valid(w))continue;
     if(w.x>g.x+.035&&w.x<g.x+.35&&w.y>g.y-.18&&w.y<g.y+.035){Integer v=Recognition.multiplier(w.text);if(v!=null)values.add(v);}
-    if(Math.abs(w.x-g.x)<.23&&w.y>g.y+.035&&w.y<g.y+.22&&w.text!=null&&w.text.trim().matches("[0-9,]{1,10}\\s*/\\s*[0-9,]{1,10}"))inv=true;
-   }if(inv||!values.isEmpty()){hudMatches++;mult=values.size()==1?values.iterator().next():null;}
+    if(Math.abs(w.x-g.x)<.23&&w.y>g.y+.035&&w.y<g.y+.22&&w.text!=null&&w.text.trim().matches("[0-9,]{1,10}\\s*/\\s*[0-9,]{1,10}")){inv=true;try{long n=Long.parseLong(w.text.split("/")[0].replace(",","").trim());if(n<=Integer.MAX_VALUE)balances.add((int)n);}catch(NumberFormatException ignored){}}
+   }if(inv||!values.isEmpty()){hudMatches++;mult=values.size()==1?values.iterator().next():null;inventory=balances.size()==1?balances.iterator().next():null;}
   }
-  hud=hudMatches==1;if(hud)return new State(Mode.BOARD,mult,true);
+  hud=hudMatches==1;if(hud)return new State(Mode.BOARD,mult,true,"",inventory);
   if(hudMatches>1)return UNKNOWN;
   // Header-only recognition avoids treating a board tile or side promotion as an active event.
   EnumSet<Mode> candidates=EnumSet.noneOf(Mode.class);for(Word w:words)if(valid(w)&&w.x>=.28&&w.x<=.72&&w.y>=.055&&w.y<=.30){Mode m=TITLES.get(norm(w.text));if(m!=null)candidates.add(m);}
@@ -64,5 +64,5 @@ public final class EventObserver {
   public State current(long time){return last<0||time-last>3500?UNKNOWN:stable;}
   public void reset(){stable=UNKNOWN;candidate=UNKNOWN;count=0;last=-1;}
  }
- public static String label(State s){if(!s.detail.isEmpty())return s.mode.name().replace('_',' ')+"\n"+s.detail;switch(s.mode){case BOARD:return "BOARD · "+(s.multiplier==null?"Multiplier unknown":"×"+s.multiplier);case SHUTDOWN:return "SHUTDOWN · visible heading";case BANK_HEIST:return "HEIST · visible heading";case COMMUNITY_CHEST:return "COMMUNITY CHEST · visible heading";case PEG_E:return "PEG-E · visible heading";case UNKNOWN:return "SCANNING · event unconfirmed";default:return s.mode.name().replace('_',' ')+" · visible heading";}}
+ public static String label(State s){if(!s.detail.isEmpty())return s.mode.name().replace('_',' ')+"\n"+s.detail;switch(s.mode){case BOARD:return "BOARD · "+(s.multiplier==null?"Multiplier unknown":"×"+s.multiplier)+(s.inventory==null?"":" · Dice "+s.inventory);case SHUTDOWN:return "SHUTDOWN · visible heading";case BANK_HEIST:return "HEIST · visible heading";case COMMUNITY_CHEST:return "COMMUNITY CHEST · visible heading";case PEG_E:return "PEG-E · visible heading";case UNKNOWN:return "SCANNING · event unconfirmed";default:return s.mode.name().replace('_',' ')+" · visible heading";}}
 }

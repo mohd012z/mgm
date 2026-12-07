@@ -59,7 +59,7 @@ public final class EventObserver {
   private State stable=UNKNOWN,candidate=UNKNOWN;private int count;private long last=-1;
   public State feed(long time,State next){if(time<0||time<=last)return stable;if(last>=0&&time-last>3500)reset();last=time;if(next==null)next=UNKNOWN;
     if(next.equals(UNKNOWN)){stable=UNKNOWN;candidate=UNKNOWN;count=0;return stable;}
-    if(next.mode!=candidate.mode||next.hud!=candidate.hud||!Objects.equals(next.multiplier,candidate.multiplier)){candidate=next;count=1;stable=UNKNOWN;}else{candidate=next;count=Math.min(3,count+1);}
+    if(next.mode!=candidate.mode||next.hud!=candidate.hud){candidate=next;count=1;stable=UNKNOWN;}else{candidate=next;count=Math.min(3,count+1);}
     if(count>=3)stable=candidate;return stable;}
   public State current(long time){return last<0||time-last>3500?UNKNOWN:stable;}
   public void reset(){stable=UNKNOWN;candidate=UNKNOWN;count=0;last=-1;}

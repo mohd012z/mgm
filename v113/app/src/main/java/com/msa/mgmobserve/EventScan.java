@@ -9,12 +9,37 @@ final class EventScan implements AutoCloseable {
  EventObserver.State current(){return tracker.current(SystemClock.elapsedRealtime());}
  EventObserver.State freshBoard(){long now=SystemClock.elapsedRealtime();return rawAt>=0&&now-rawAt<=1800&&raw.mode==EventObserver.Mode.BOARD&&current().mode==EventObserver.Mode.BOARD?raw:EventObserver.UNKNOWN;}
  void reset(){epoch++;raw=EventObserver.UNKNOWN;rawAt=-1;tracker.reset();listener.state(EventObserver.UNKNOWN);}
+ private List<EventObserver.Word> words(Text result,double x,double y,double w,double h,int iw,int ih){List<EventObserver.Word> out=new ArrayList<>();for(Text.TextBlock block:result.getTextBlocks())for(Text.Line line:block.getLines()){Rect r=line.getBoundingBox();if(r!=null)out.add(new EventObserver.Word(line.getText(),x+w*r.exactCenterX()/iw,y+h*r.exactCenterY()/ih));}return out;}
+ private boolean complete(EventObserver.State s){return s.mode==EventObserver.Mode.BOARD&&s.multiplier!=null&&s.inventory!=null;}
+ private void publish(long captured,int generation,EventObserver.State s){if(!closed&&generation==epoch){raw=s;rawAt=captured;listener.state(tracker.feed(captured,raw));}}
+ private Bitmap scaled(Bitmap original,int max){float f=Math.min(1f,max/(float)Math.max(original.getWidth(),original.getHeight()));Bitmap b=Bitmap.createScaledBitmap(original,Math.max(1,Math.round(original.getWidth()*f)),Math.max(1,Math.round(original.getHeight()*f)),true);if(b!=original)original.recycle();return b;}
+ private void recycle(Bitmap b){if(b!=null&&!b.isRecycled())b.recycle();}
  void frame(Bitmap frame,int width,int height){long now=SystemClock.elapsedRealtime();if(closed||busy||now-sampled<500)return;sampled=now;
-  Bitmap snapshot=null,scaled=null;try{snapshot=Bitmap.createBitmap(frame,0,0,width,height);if(snapshot==frame)snapshot=frame.copy(Bitmap.Config.ARGB_8888,false);
-    float factor=Math.min(1f,1600f/Math.max(width,height));scaled=Bitmap.createScaledBitmap(snapshot,Math.max(1,Math.round(width*factor)),Math.max(1,Math.round(height*factor)),true);if(scaled!=snapshot)snapshot.recycle();
-    final Bitmap input=scaled;final int generation=epoch;final long captured=now;busy=true;
-    ocr.process(InputImage.fromBitmap(input,0)).addOnCompleteListener(t->{try{if(closed||generation!=epoch)return;List<EventObserver.Word> words=new ArrayList<>();if(t.isSuccessful()){for(Text.TextBlock block:t.getResult().getTextBlocks())for(Text.Line line:block.getLines()){Rect r=line.getBoundingBox();if(r!=null)words.add(new EventObserver.Word(line.getText(),r.exactCenterX()/input.getWidth(),r.exactCenterY()/input.getHeight()));}}raw=EventObserver.classify(words);rawAt=captured;listener.state(tracker.feed(captured,raw));}finally{input.recycle();busy=false;}});
-  }catch(RuntimeException e){if(scaled!=null&&!scaled.isRecycled())scaled.recycle();if(snapshot!=null&&snapshot!=frame&&!snapshot.isRecycled())snapshot.recycle();busy=false;reset();}
+  Bitmap whole=null,crop=null;try{
+   boolean visual=HudAnchor.present(width,height,frame::getPixel);
+   int l=(int)(width*.24),t=(int)(height*.70),r=(int)(width*.83),b=(int)(height*.97);
+   if(visual)crop=scaled(Bitmap.createBitmap(frame,l,t,r-l,b-t),1200);
+   whole=Bitmap.createBitmap(frame,0,0,width,height);if(whole==frame)whole=frame.copy(Bitmap.Config.ARGB_8888,false);whole=scaled(whole,1600);
+   final Bitmap input=whole,hud=crop;final int generation=epoch;final long captured=now;busy=true;
+   ocr.process(InputImage.fromBitmap(input,0)).addOnCompleteListener(task->{
+    boolean handed=false;
+    try{
+     if(closed||generation!=epoch)return;
+     List<EventObserver.Word> all=task.isSuccessful()?words(task.getResult(),0,0,1,1,input.getWidth(),input.getHeight()):Collections.emptyList();
+     EventObserver.State normal=EventObserver.classify(all);
+     EventObserver.State special=ScreenDetails.detect(all);
+     if(special!=null||normal.mode!=EventObserver.Mode.UNKNOWN&&normal.mode!=EventObserver.Mode.BOARD||complete(normal)||hud==null){publish(captured,generation,normal);return;}
+     EventObserver.State anchored=HudAnchor.resolve(visual,all);if(complete(anchored)){publish(captured,generation,anchored);return;}
+     ocr.process(InputImage.fromBitmap(hud,0)).addOnCompleteListener(ht->{try{
+       if(closed||generation!=epoch)return;
+       List<EventObserver.Word> labels=ht.isSuccessful()?words(ht.getResult(),l/(double)width,t/(double)height,(r-l)/(double)width,(b-t)/(double)height,hud.getWidth(),hud.getHeight()):Collections.emptyList();
+       EventObserver.State s=HudAnchor.resolve(visual,labels);publish(captured,generation,complete(s)?s:normal);
+      }finally{recycle(hud);busy=false;}});
+     handed=true;
+    }catch(RuntimeException ex){publish(captured,generation,EventObserver.UNKNOWN);}
+    finally{recycle(input);if(!handed){recycle(hud);busy=false;}}
+   });
+  }catch(RuntimeException ex){recycle(whole);recycle(crop);busy=false;reset();}
  }
  @Override public void close(){closed=true;epoch++;ocr.close();}
 }

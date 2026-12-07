@@ -1,0 +1,2 @@
+# V124 grid
+Live grid shows observed dice pairs and totals, plus counts for each multiplier in the bounded recent-history window. Empty cells are unknown. No hidden game-state access, predicted tiles or game actions. The independent offline lab commits a new synthetic roll for each successful Next Roll press; identical consecutive dice values are valid. Synthetic lab state is in memory only and never added to the observed SQLite journal or Cloudflare. The existing preview and ScriptRolls assets are unchanged.

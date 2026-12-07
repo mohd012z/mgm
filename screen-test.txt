@@ -1,0 +1,1 @@
+PASS 28 screenshot-transcribed event assertions (not pixel OCR tests)

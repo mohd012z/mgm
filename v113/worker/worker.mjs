@@ -3,6 +3,24 @@ function valid(r){if(!r||typeof r!=='object'||typeof r.id!=='string'||!/^[a-zA-Z
 const headers={'content-type':'application/json; charset=utf-8','cache-control':'no-store','access-control-allow-origin':'*','access-control-allow-methods':'POST, OPTIONS','access-control-allow-headers':'authorization, content-type'};
 const reply=(x,status=200)=>new Response(JSON.stringify(x),{status,headers});
 async function equal(a,b){const enc=new TextEncoder();const [x,y]=await Promise.all([crypto.subtle.digest('SHA-256',enc.encode(a)),crypto.subtle.digest('SHA-256',enc.encode(b))]);let v=0;const aa=new Uint8Array(x),bb=new Uint8Array(y);for(let i=0;i<32;i++)v|=aa[i]^bb[i];return v===0;}
-export default {async fetch(req,env){const url=new URL(req.url);
+
+async function compatibility(req,env){
+ if(req.method!=='POST')return reply({error:'method'},405);
+ if(typeof env.SYNC_TOKEN!=='string'||env.SYNC_TOKEN.length<32)return reply({error:'not configured'},503);
+ const auth=req.headers.get('authorization')||'';
+ if(auth.length>512||!await equal(auth,'Bearer '+env.SYNC_TOKEN))return reply({error:'unauthorized'},401);
+ try{
+ const reader=req.body?.getReader();if(!reader)return reply({error:'body'},400);
+ const decoder=new TextDecoder();let size=0,body='';
+ while(true){const {done,value}=await reader.read();if(done)break;size+=value.length;if(size>1024){await reader.cancel();return reply({error:'too large'},413);}body+=decoder.decode(value,{stream:true});}
+ const r=JSON.parse(body+decoder.decode());
+ if(!r||typeof r!=='object'||Array.isArray(r)||Object.keys(r).sort().join(',')!=='code,game_version,observer_version'||!Number.isSafeInteger(r.game_version)||r.game_version<0||!Number.isInteger(r.observer_version)||r.observer_version<1||r.observer_version>1000000||!['VERSION_CHECK','SCREEN_UNRECOGNIZED','SCREEN_RECOVERED'].includes(r.code))return reply({error:'invalid diagnostic'},400);
+ const day=new Date().toISOString().slice(0,10);
+ await env.DB.prepare('INSERT OR IGNORE INTO compatibility_logs(game_version,observer_version,code,day) VALUES(?,?,?,?)').bind(r.game_version,r.observer_version,r.code,day).run();
+ return reply({accepted:true});
+ }catch(e){return reply({error:e instanceof SyntaxError?'invalid JSON':'diagnostic storage unavailable'},e instanceof SyntaxError?400:503);}
+}
+
+export default {async fetch(req,env){const url=new URL(req.url);if(url.pathname==='/api/compatibility')return compatibility(req,env);
 if(url.pathname==='/api/health'&&req.method==='GET'){try{await env.DB.prepare('SELECT 1 AS ok FROM sqlite_master WHERE name=? AND type=?').bind('rolls','table').first().then(x=>{if(!x)throw Error('missing table')});return reply({service:'mgm-rolls-staging',version:'113',database:'ready',upload_configured:typeof env.SYNC_TOKEN==='string'&&env.SYNC_TOKEN.length>=32});}catch{return reply({service:'mgm-rolls-staging',database:'unavailable'},503);}}
 if(url.pathname!=='/api/rolls')return reply({error:'not found'},404);if(req.method==='OPTIONS')return new Response(null,{status:204,headers});if(req.method!=='POST')return reply({error:'method'},405);if(typeof env.SYNC_TOKEN!=='string'||env.SYNC_TOKEN.length<32)return reply({error:'not configured'},503);const auth=req.headers.get('authorization')||'';if(auth.length>512||!await equal(auth,'Bearer '+env.SYNC_TOKEN))return reply({error:'unauthorized'},401);try{const reader=req.body?.getReader();if(!reader)return reply({error:'missing body'},400);let bytes=0,body='';const decoder=new TextDecoder();while(true){const {done,value}=await reader.read();if(done)break;bytes+=value.length;if(bytes>32768){await reader.cancel();return reply({error:'too large'},413);}body+=decoder.decode(value,{stream:true});}body+=decoder.decode();const input=JSON.parse(body);if(!Array.isArray(input)||input.length<1||input.length>20)return reply({error:'batch 1–20'},400);const rows=input.map(valid);if(new Set(rows.map(r=>r.id)).size!==rows.length)return reply({error:'duplicate IDs in batch'},400);const stmt=[];for(const r of rows){stmt.push(env.DB.prepare('INSERT INTO rolls(id,session,seq,source,d1,d2,multiplier,confidence,observed_at,payload) VALUES(?,?,?,?,?,?,?,?,?,?) ON CONFLICT(id) DO NOTHING').bind(r.id,r.session,r.seq,r.source,r.d1,r.d2,r.multiplier,r.confidence,r.time,JSON.stringify(r)));stmt.push(env.DB.prepare('SELECT payload FROM rolls WHERE id=?').bind(r.id));}const results=await env.DB.batch(stmt);const accepted=[],conflicts=[];rows.forEach((r,i)=>{if(results[i*2+1]?.results?.[0]?.payload===JSON.stringify(r))accepted.push(r.id);else conflicts.push(r.id);});return reply({accepted,conflicts},conflicts.length?409:200);}catch(e){if(e instanceof SyntaxError||e.message==='Invalid roll record')return reply({error:'invalid input'},400);return reply({error:'storage unavailable; retry later'},503);}}};

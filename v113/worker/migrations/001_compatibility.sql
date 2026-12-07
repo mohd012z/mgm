@@ -1,0 +1,7 @@
+CREATE TABLE IF NOT EXISTS compatibility_logs (
+ game_version INTEGER NOT NULL CHECK(game_version BETWEEN 0 AND 9007199254740991),
+ observer_version INTEGER NOT NULL CHECK(observer_version BETWEEN 1 AND 1000000),
+ code TEXT NOT NULL CHECK(code IN ('VERSION_CHECK','SCREEN_UNRECOGNIZED','SCREEN_RECOVERED')),
+ day TEXT NOT NULL CHECK(length(day)=10),
+ first_seen TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ PRIMARY KEY(game_version,observer_version,code,day));

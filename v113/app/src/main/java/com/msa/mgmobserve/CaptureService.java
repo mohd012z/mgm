@@ -83,7 +83,7 @@ public final class CaptureService extends Service {
    try{
     full.copyPixelsFromBuffer(p.getBuffer());if(!maskOwnOverlay(full,now)){diceStatus="Mask unavailable";autoTracker.reset();if(eventScan!=null)eventScan.reset();show("Recording mode: use full-screen sharing or disable recording mode for app-only capture");return;}if(eventScan!=null)eventScan.frame(full,width,height);
     EventObserver.State st=eventScan==null?EventObserver.UNKNOWN:eventScan.freshBoard();
-    if(st.mode!=EventObserver.Mode.BOARD){diceStatus="Paused / scanning";autoTracker.unavailable(now,eventState.mode!=EventObserver.Mode.UNKNOWN&&eventState.mode!=EventObserver.Mode.BOARD);return;}
+    if(st.mode!=EventObserver.Mode.BOARD){diceStatus="Paused / scanning";autoTracker.unavailable(now,eventScan!=null&&eventScan.hasNonBoardEvidence());return;}
     float factor=Math.min(1f,Math.min(480f/width,1100f/height));int sw=Math.round(width*factor),sh=Math.round(height*factor);
     if(sw<64||sh<64)return;
     Bitmap clean=Bitmap.createBitmap(full,0,0,width,height),scaled=null;

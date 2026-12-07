@@ -12,6 +12,8 @@ public class AutoDiceTest {
  ok(t.feed(1860,true,214,1,p)==null);ok(t.feed(2020,true,214,1,p)==null);ok(t.feed(2180,true,214,1,p)==null);
  ok(t.feed(2340,true,214,1,moved)==null);ok(t.feed(2500,true,214,1,moved)==null);ok(t.feed(2660,true,214,1,moved)!=null);
  ok(t.feed(2820,false,213,1,p)==null);ok(t.feed(2980,true,213,1,p)==null);ok(t.feed(3140,true,213,1,p)==null);ok(t.feed(3300,true,213,1,p)==null);
+ var g=new AutoDice.Tracker();g.feed(100,true,216,1,null);g.feed(260,true,216,1,null);g.feed(420,true,216,1,null);g.unavailable(580,false);ok(g.feed(740,true,215,1,p)==null);ok(g.feed(900,true,215,1,p)==null);ok(g.feed(1060,true,215,1,p)!=null);
+ g.unavailable(1200,true);ok(g.feed(1360,true,214,1,moved)==null);ok(g.feed(1520,true,214,1,moved)==null);ok(g.feed(1680,true,214,1,moved)==null);
  var s=EventObserver.classify(Arrays.asList(new EventObserver.Word("GO",.5,.81),new EventObserver.Word("x1",.68,.76),new EventObserver.Word("216/40",.5,.93)));
  ok(s.mode==EventObserver.Mode.BOARD&&s.inventory==216&&s.multiplier==1);
  System.out.println("PASS "+n+" auto dice assertions (synthetic face frames and OCR fixtures)");

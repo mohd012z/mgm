@@ -1,0 +1,1 @@
+PASS 131 auto dice assertions (synthetic face frames and OCR fixtures)

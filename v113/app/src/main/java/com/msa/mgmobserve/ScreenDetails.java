@@ -22,7 +22,7 @@ public final class ScreenDetails {
   List<EventObserver.State> matches=new ArrayList<>();
   if(has(words,"SESSION ENDED",.12,.05,.88,.48))return state(EventObserver.Mode.SESSION_ENDED,"Session ended · observation paused");
   if(has(words,"ROLL DOUBLES",.15,.18,.85,.58)&&has(words,"ROLL",.25,.70,.75,.92))return state(EventObserver.Mode.JAIL,"Roll doubles challenge · play manually");
-  if(has(words,"BANK HEIST",.10,.16,.90,.62))matches.add(state(EventObserver.Mode.BANK_HEIST,"Bank Heist screen · prize not yet readable"));
+  if(has(words,"BANK HEIST",.28,.31,.72,.62))matches.add(state(EventObserver.Mode.BANK_HEIST,"Bank Heist screen · prize not yet readable"));
   boolean heist=has(words,"MATCH 3 TO STEAL",.20,.12,.80,.38)||has(words,"MATCH THREE TO STEAL",.20,.12,.80,.38)||(has(words,"LARGE HEIST",.25,.20,.95,.55)&&has(words,"SMALL HEIST",.25,.20,.95,.55));
   if(heist){
    matches.removeIf(x->x.mode==EventObserver.Mode.BANK_HEIST);

@@ -15,14 +15,28 @@ public final class EventObserver {
   @Override public int hashCode(){return Objects.hash(mode,multiplier,hud);}
  }
  public static final State UNKNOWN=new State(Mode.UNKNOWN,null,false);
- private static final Map<String,Mode> TITLES=Map.ofEntries(
-  Map.entry("SHUTDOWN",Mode.SHUTDOWN),Map.entry("BANK HEIST",Mode.BANK_HEIST),Map.entry("MEGA HEIST",Mode.BANK_HEIST),
-  Map.entry("CHANCE",Mode.CHANCE),Map.entry("COMMUNITY CHEST",Mode.COMMUNITY_CHEST),
-  Map.entry("GO TO JAIL",Mode.JAIL),Map.entry("IN JAIL",Mode.JAIL),Map.entry("COLOR WHEEL",Mode.WHEEL),
-  Map.entry("WHEEL BOOST",Mode.WHEEL),Map.entry("PARTNER EVENT",Mode.PARTNERS),Map.entry("PARTNERS",Mode.PARTNERS),
-  Map.entry("TREASURE HUNT",Mode.DIG),Map.entry("DIG EVENT",Mode.DIG),Map.entry("PEG E",Mode.PEG_E),
-  Map.entry("PEG E PRIZE DROP",Mode.PEG_E),Map.entry("TYCOON RACERS",Mode.RACE),Map.entry("RACERS",Mode.RACE),
-  Map.entry("REWARDS",Mode.REWARD),Map.entry("REWARD",Mode.REWARD));
+ private static final Map<String,Mode> TITLES;
+ static {Map<String,Mode> m=new HashMap<>();
+  m.put("SHUTDOWN",Mode.SHUTDOWN);
+  m.put("BANK HEIST",Mode.BANK_HEIST);
+  m.put("MEGA HEIST",Mode.BANK_HEIST);
+  m.put("CHANCE",Mode.CHANCE);
+  m.put("COMMUNITY CHEST",Mode.COMMUNITY_CHEST);
+  m.put("GO TO JAIL",Mode.JAIL);
+  m.put("IN JAIL",Mode.JAIL);
+  m.put("COLOR WHEEL",Mode.WHEEL);
+  m.put("WHEEL BOOST",Mode.WHEEL);
+  m.put("PARTNER EVENT",Mode.PARTNERS);
+  m.put("PARTNERS",Mode.PARTNERS);
+  m.put("TREASURE HUNT",Mode.DIG);
+  m.put("DIG EVENT",Mode.DIG);
+  m.put("PEG E",Mode.PEG_E);
+  m.put("PEG E PRIZE DROP",Mode.PEG_E);
+  m.put("TYCOON RACERS",Mode.RACE);
+  m.put("RACERS",Mode.RACE);
+  m.put("REWARDS",Mode.REWARD);
+  m.put("REWARD",Mode.REWARD);
+  TITLES=Collections.unmodifiableMap(m);}
  private static String norm(String s){return s==null?"":s.toUpperCase(Locale.ROOT).replaceAll("[^A-Z0-9 ]"," ").replaceAll("\\s+"," ").trim();}
  private static boolean valid(Word w){return w!=null&&Double.isFinite(w.x)&&Double.isFinite(w.y)&&w.x>=0&&w.x<=1&&w.y>=0&&w.y<=1;}
  public static State classify(List<Word> words){

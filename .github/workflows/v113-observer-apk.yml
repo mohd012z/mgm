@@ -1,0 +1,70 @@
+name: MGM V113 observer APK
+on:
+  push:
+    branches: [staging/mgm-v113-observer-cloud]
+    paths: ['v113/**', '.github/workflows/v113-observer-apk.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: mgm-v113-observer-build
+  cancel-in-progress: false
+jobs:
+  build:
+    if: github.event.repository.private == false && github.ref == 'refs/heads/staging/mgm-v113-observer-cloud'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Recognition regression
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/mgm-tests
+          javac -d /tmp/mgm-tests v113/app/src/main/java/com/msa/mgmobserve/Recognition.java v113/tests/RecognitionTest.java
+          java -cp /tmp/mgm-tests RecognitionTest | tee recognition-test.txt
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+          cache-disabled: true
+      - name: Install SDK
+        run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
+      - name: Assemble debug APK
+        run: |
+          set -euo pipefail
+          gradle -p v113 --no-daemon --stacktrace :app:assembleDebug 2>&1 | tee build.log
+      - name: Verify and package
+        run: |
+          set -euo pipefail
+          mkdir verified
+          APK=verified/MGM-V113-Observer-debug.apk
+          cp v113/app/build/outputs/apk/debug/app-debug.apk "$APK"
+          unzip -t "$APK"
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs "$APK" | tee verified/signature.txt
+          "$ANDROID_HOME/build-tools/35.0.0/zipalign" -c -P 16 -v 4 "$APK" | tee verified/alignment.txt
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | tee verified/manifest.txt
+          grep -Fq "package: name='com.msa.mgmobserve'" verified/manifest.txt
+          cmp v113/app/src/main/assets/completed_dice.html <(unzip -p "$APK" assets/completed_dice.html)
+          (cd verified && sha256sum *.apk > SHA256SUMS.txt)
+          printf '%s\n' "$GITHUB_SHA" > verified/source-commit.txt
+          cp recognition-test.txt verified/
+      - name: Publish verified APK to isolated build branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git -C verified init -q
+          git -C verified config user.name 'github-actions[bot]'
+          git -C verified config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git -C verified add .
+          git -C verified commit -qm "MGM V113 verified observer APK run $GITHUB_RUN_ID"
+          BRANCH="builds/mgm-v113-observer-$GITHUB_RUN_ID"
+          AUTH="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          git -C verified -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $AUTH" push "https://github.com/$GITHUB_REPOSITORY.git" "HEAD:refs/heads/$BRANCH"
+          echo "APK download: https://github.com/$GITHUB_REPOSITORY/raw/refs/heads/$BRANCH/MGM-V113-Observer-debug.apk" >> "$GITHUB_STEP_SUMMARY"
+          cat verified/SHA256SUMS.txt >> "$GITHUB_STEP_SUMMARY"

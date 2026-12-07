@@ -1,0 +1,2 @@
+# V133 static sample
+Verified DEX payload 0x1b300, field-name string 0x3ba83. The eight four-integer tuples are a fixed fixture, not game data. Inferred multiplier/dice grouping, fourth value preserved raw; landing unknown. JS adapter reuses legacy ScriptRolls without modifying it. Android sample dialog uses separate persisted cursor; no observation inserts or cloud writes. Read-only GET /api/sample-dice serves identical JSON; existing D1/roll routes unchanged. Android freeze, V130 integration, 3D recognition and real landing inference are out of scope.

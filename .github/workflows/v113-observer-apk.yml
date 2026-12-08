@@ -57,8 +57,14 @@ jobs:
           java -cp /tmp/mgm-prepared PreviousResultTest | tee -a prepared-test.txt
           javac -cp /tmp/mgm-tests -d /tmp/mgm-tests v113/tests/PegEVisibleTest.java
           java -cp /tmp/mgm-tests PegEVisibleTest | tee -a prepared-test.txt
+          mkdir -p /tmp/mgm-bridge
+          javac -d /tmp/mgm-bridge v113/app/src/main/java/com/msa/mgmobserve/PreparedRolls.java v113/app/src/main/java/com/msa/mgmobserve/LiveDiceLabel.java v113/app/src/main/java/com/msa/mgmobserve/LiveSimulationBridge.java $(find v113/tests/bridge -name "*.java")
+          java -cp /tmp/mgm-bridge com.msa.mgmobserve.BridgeModeTest | tee -a prepared-test.txt
       - name: Activity API regression
-        run: node v113/tests/activity.test.mjs | tee activity-test.txt
+        shell: bash
+        run: |
+          set -euo pipefail
+          node v113/tests/activity.test.mjs | tee activity-test.txt
       - name: Sample checkpoint regression
         shell: bash
         run: |

@@ -1,4 +1,4 @@
-name: MGM V142 observer APK
+name: MGM V149 observer APK
 on:
   push:
     branches: [staging/mgm-v113-observer-cloud]
@@ -28,7 +28,7 @@ jobs:
           mkdir -p /tmp/mgm-tests
           javac -d /tmp/mgm-tests v113/app/src/main/java/com/msa/mgmobserve/Recognition.java v113/tests/RecognitionTest.java
           java -cp /tmp/mgm-tests RecognitionTest | tee recognition-test.txt
-          javac -cp /tmp/mgm-tests -d /tmp/mgm-tests v113/app/src/main/java/com/msa/mgmobserve/EventObserver.java v113/app/src/main/java/com/msa/mgmobserve/ScreenDetails.java v113/app/src/main/java/com/msa/mgmobserve/TaskGuide.java v113/tests/EventObserverTest.java v113/tests/ScreenDetailsTest.java v113/tests/TaskGuideTest.java
+          javac -cp /tmp/mgm-tests -d /tmp/mgm-tests v113/app/src/main/java/com/msa/mgmobserve/EventObserver.java v113/app/src/main/java/com/msa/mgmobserve/ScreenDetails.java v113/app/src/main/java/com/msa/mgmobserve/PegEVisible.java v113/app/src/main/java/com/msa/mgmobserve/TaskGuide.java v113/tests/EventObserverTest.java v113/tests/ScreenDetailsTest.java v113/tests/TaskGuideTest.java
           java -cp /tmp/mgm-tests EventObserverTest | tee event-test.txt
           java -cp /tmp/mgm-tests ScreenDetailsTest | tee screen-test.txt
           java -cp /tmp/mgm-tests TaskGuideTest | tee task-test.txt
@@ -53,6 +53,12 @@ jobs:
           mkdir -p /tmp/mgm-prepared
           javac -d /tmp/mgm-prepared v113/app/src/main/java/com/msa/mgmobserve/PreparedRolls.java v113/tests/PreparedRollsTest.java
           java -cp /tmp/mgm-prepared PreparedRollsTest | tee prepared-test.txt
+          javac -cp /tmp/mgm-prepared -d /tmp/mgm-prepared v113/tests/PreviousResultTest.java
+          java -cp /tmp/mgm-prepared PreviousResultTest | tee -a prepared-test.txt
+          javac -cp /tmp/mgm-tests -d /tmp/mgm-tests v113/tests/PegEVisibleTest.java
+          java -cp /tmp/mgm-tests PegEVisibleTest | tee -a prepared-test.txt
+      - name: Activity API regression
+        run: node v113/tests/activity.test.mjs | tee activity-test.txt
       - name: Sample checkpoint regression
         shell: bash
         run: |
@@ -98,7 +104,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir verified
-          APK=verified/MGM-V142-Observer-debug.apk
+          APK=verified/MGM-V149-Observer-debug.apk
           cp v113/app/build/outputs/apk/debug/app-debug.apk "$APK"
           unzip -t "$APK"
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs "$APK" | tee verified/signature.txt
@@ -109,7 +115,7 @@ jobs:
           cmp v113/app/src/main/assets/sample_dice.json <(unzip -p "$APK" assets/sample_dice.json)
           (cd verified && sha256sum *.apk > SHA256SUMS.txt)
           printf '%s\n' "$GITHUB_SHA" > verified/source-commit.txt
-          cp recognition-test.txt event-test.txt screen-test.txt task-test.txt auto-test.txt overlay-test.txt grid-test.txt control-test.txt mask-test.txt hud-test.txt landing-test.txt sample-test.txt checkpoint-test.txt prepared-test.txt verified/
+          cp recognition-test.txt event-test.txt screen-test.txt task-test.txt auto-test.txt overlay-test.txt grid-test.txt control-test.txt mask-test.txt hud-test.txt landing-test.txt sample-test.txt checkpoint-test.txt prepared-test.txt activity-test.txt verified/
       - name: Publish verified APK to isolated build branch
         env:
           GH_TOKEN: ${{ github.token }}
@@ -123,5 +129,5 @@ jobs:
           BRANCH="builds/mgm-v113-observer-$GITHUB_RUN_ID"
           AUTH="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
           git -C verified -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $AUTH" push "https://github.com/$GITHUB_REPOSITORY.git" "HEAD:refs/heads/$BRANCH"
-          echo "APK download: https://github.com/$GITHUB_REPOSITORY/raw/refs/heads/$BRANCH/MGM-V142-Observer-debug.apk" >> "$GITHUB_STEP_SUMMARY"
+          echo "APK download: https://github.com/$GITHUB_REPOSITORY/raw/refs/heads/$BRANCH/MGM-V149-Observer-debug.apk" >> "$GITHUB_STEP_SUMMARY"
           cat verified/SHA256SUMS.txt >> "$GITHUB_STEP_SUMMARY"

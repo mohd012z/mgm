@@ -21,6 +21,7 @@ public final class ScreenDetails {
  static EventObserver.State detect(List<EventObserver.Word> words){
   List<EventObserver.State> matches=new ArrayList<>();
   if(has(words,"SESSION ENDED",.12,.05,.88,.48))return state(EventObserver.Mode.SESSION_ENDED,"Session ended · observation paused");
+  List<PegEVisible.Word> pegWords=new ArrayList<>();for(EventObserver.Word x:words)if(x!=null)pegWords.add(new PegEVisible.Word(x.text,x.x,x.y));String peg=PegEVisible.detect(pegWords);if(peg!=null)return state(EventObserver.Mode.PEG_E,peg);
   if(has(words,"ROLL DOUBLES",.15,.18,.85,.58)&&has(words,"ROLL",.25,.70,.75,.92))return state(EventObserver.Mode.JAIL,"Roll doubles challenge · play manually");
   if(has(words,"BANK HEIST",.28,.31,.72,.62))matches.add(state(EventObserver.Mode.BANK_HEIST,"Bank Heist screen · prize not yet readable"));
   boolean heist=has(words,"MATCH 3 TO STEAL",.20,.12,.80,.38)||has(words,"MATCH THREE TO STEAL",.20,.12,.80,.38)||(has(words,"LARGE HEIST",.25,.20,.95,.55)&&has(words,"SMALL HEIST",.25,.20,.95,.55));

@@ -1,0 +1,1 @@
+CREATE TABLE IF NOT EXISTS activity_diagnostics(day TEXT NOT NULL, game_version INTEGER NOT NULL CHECK(game_version>=0), observer_version INTEGER NOT NULL CHECK(observer_version BETWEEN 1 AND 1000000), code TEXT NOT NULL, PRIMARY KEY(day,game_version,observer_version,code)) WITHOUT ROWID;

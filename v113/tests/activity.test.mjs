@@ -1,0 +1,8 @@
+import assert from 'node:assert/strict';import {webcrypto} from 'node:crypto';if(!globalThis.crypto)globalThis.crypto=webcrypto;import worker from '../worker/worker.mjs';
+let checks=0;const eq=(a,b)=>{assert.deepEqual(a,b);checks++};const token='fixture-not-a-real-secret-00000000',rows=new Set();let fail=false;
+const env={PAKMONO_AUTH_TOKEN:token,DB:{prepare(sql){assert.match(sql,/INSERT OR IGNORE INTO activity_diagnostics/);return {bind(...args){return args}}},async batch(stmts){if(fail)throw Error('db');stmts.forEach(x=>rows.add(JSON.stringify(x)));}}};
+const base={game_version:1,observer_version:149,codes:['ACTIVITY_BOARD','SIMULATION_COMMITTED']};const request=(data=base,auth=token,method='POST')=>new Request('https://test.invalid/api/activity',{method,headers:{authorization:'Bearer '+auth},...(method==='POST'?{body:typeof data==='string'?data:JSON.stringify(data)}:{})});
+const route=(r,e)=>worker.fetch(r,e);
+eq((await route(request(),{})).status,503);eq((await route(request(base,'wrong'),env)).status,401);eq((await route(request(base,token,'GET'),env)).status,405);eq((await route(request(),env)).status,200);eq(rows.size,2);eq((await route(request(),env)).status,200);eq(rows.size,2);
+for(const v of [{...base,codes:[]},{...base,codes:['ACTIVITY_BOARD','ACTIVITY_BOARD']},{...base,codes:['SECRET']},{...base,offset:123},{...base,ocr:'text'},{...base,game_version:-1},{...base,observer_version:0},{...base,codes:Array(21).fill('ACTIVITY_BOARD')},null,[],'bad'])eq((await route(request(v),env)).status,400);
+eq((await route(request('x'.repeat(2049)),env)).status,413);fail=true;eq((await route(request(),env)).status,503);eq(rows.size,2);console.log('PASS '+checks+' telemetry HTTP checks');

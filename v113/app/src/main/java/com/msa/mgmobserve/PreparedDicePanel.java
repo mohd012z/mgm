@@ -1,26 +1,23 @@
 package com.msa.mgmobserve;
-import android.content.Context;
-import android.graphics.Color;
-import android.os.SystemClock;
-import android.view.Gravity;
-import android.widget.*;
-/** Local prepared rolls for all contexts. Values are always labeled synthetic. */
+import android.content.Context;import android.graphics.Color;import android.os.SystemClock;import android.view.Gravity;import android.widget.*;
 final class PreparedDicePanel extends LinearLayout {
- private final Context context;private final TextView status;private final Button next,range;private final LinearLayout grid;
- private PreparedRolls.State state;private boolean hr;private long lastTap=-1000;
+ private final Context context;private final TextView status,live;private final Button next,range,mode;private final LinearLayout grid;
+ private LiveSimulationBridge.Snapshot snapshot;private boolean hr;private long lastTap=-1000;
  PreparedDicePanel(Context c){super(c);context=c;setOrientation(VERTICAL);
   status=new TextView(c);status.setTextColor(0xfff7e5b3);status.setTextSize(11);addView(status);
+  live=new TextView(c);live.setTextColor(0xffe5f2f0);live.setTextSize(11);addView(live);
   grid=new LinearLayout(c);grid.setOrientation(VERTICAL);addView(grid);
   LinearLayout actions=new LinearLayout(c);addView(actions);
   next=new Button(c);next.setAllCaps(false);next.setTextSize(11);next.setText("Next Roll");actions.addView(next,new LayoutParams(0,-2,1));
   range=new Button(c);range.setAllCaps(false);range.setTextSize(11);range.setText("HR");actions.addView(range,new LayoutParams(-2,-2));
-  range.setOnClickListener(v->{hr=!hr;render();});
-  next.setOnClickListener(v->{if(state==null)return;long now=SystemClock.elapsedRealtime();if(now-lastTap<350)return;lastTap=now;try(PreparedRollStore db=new PreparedRollStore(c)){state=db.manual(state.revision);render();}catch(Exception e){reload();status.setText("SIMULATION · commit not confirmed; refresh and retry");}});
-  reload();
+  mode=new Button(c);mode.setAllCaps(false);mode.setTextSize(10);mode.setText("AUTO OFF");actions.addView(mode,new LayoutParams(-2,-2));
+  mode.setOnClickListener(v->{if(snapshot==null)return;try{boolean saved=LiveSimulationBridge.setAuto(c,!snapshot.auto);reload();if(!saved)status.setText("Mode not saved");}catch(Exception e){reload();status.setText("Mode change failed");}});
+  range.setOnClickListener(v->{hr=!hr;renderGrid();});
+  next.setOnClickListener(v->{if(snapshot==null||snapshot.auto||snapshot.pending!=0)return;long now=SystemClock.elapsedRealtime();if(now-lastTap<350)return;lastTap=now;try{LiveSimulationBridge.manual(c,snapshot.prepared.revision);reload();}catch(Exception e){reload();status.setText("Commit not confirmed; queue or revision changed");}});reload();
  }
- void reload(){try(PreparedRollStore db=new PreparedRollStore(context)){PreparedRolls.State read=db.current();if(state==null||state.revision!=read.revision||state.seed!=read.seed){state=read;render();}else next.setEnabled(true);}catch(Exception e){state=null;grid.removeAllViews();next.setEnabled(false);status.setText("SIMULATION · storage unavailable");}}
- void update(PreparedRolls.State s){if(state==null||state.revision<=s.revision){state=s;render();}}
- private void render(){grid.removeAllViews();if(state==null)return;next.setEnabled(true);status.setText("SIMULATED · prepared rolls · REF40");range.setText(hr?"Normal":"HR");int[] levels=RollGrid.levels(hr);
-  for(int i=0;i<levels.length;i+=4){LinearLayout row=new LinearLayout(context);grid.addView(row,new LayoutParams(-1,-2));for(int j=i;j<Math.min(i+4,levels.length);j++){PreparedRolls.Roll r=PreparedRolls.peek(state,levels[j]);TextView t=new TextView(context);t.setTextColor(Color.WHITE);t.setBackgroundColor(0xff20332e);t.setGravity(Gravity.CENTER);t.setTextSize(11);t.setText("×"+r.multiplier+"\n"+r.a+","+r.b+"\n"+r.total()+"\n"+LandingTile.reference40(r.position));LayoutParams p=new LayoutParams(0,-2,1);p.setMargins(1,1,1,1);row.addView(t,p);}}
+ void reload(){try{LiveSimulationBridge.Snapshot fresh=LiveSimulationBridge.snapshot(context);boolean changed=snapshot==null||snapshot.prepared.revision!=fresh.prepared.revision||snapshot.prepared.seed!=fresh.prepared.seed;snapshot=fresh;if(changed)renderGrid();status.setText("SIMULATED NEXT · REF40");live.setText((fresh.actual==null?"No confirmed visible dice":fresh.actual.actual()+"\n"+fresh.actual.linked(fresh.linked))+"\nAUTO "+(fresh.auto?"ON":"OFF")+" · pending "+fresh.pending);mode.setEnabled(true);mode.setText(fresh.auto?"AUTO ON":"AUTO OFF");next.setEnabled(!fresh.auto&&fresh.pending==0);}catch(Exception e){snapshot=null;grid.removeAllViews();next.setEnabled(false);mode.setEnabled(false);status.setText("SIMULATION · storage unavailable");live.setText("Last observation unavailable");}}
+ void update(PreparedRolls.State ignored){reload();}
+ private void renderGrid(){grid.removeAllViews();range.setText(hr?"Normal":"HR");if(snapshot==null)return;int[] levels=RollGrid.levels(hr);
+  for(int i=0;i<levels.length;i+=4){LinearLayout row=new LinearLayout(context);grid.addView(row,new LayoutParams(-1,-2));for(int j=i;j<Math.min(i+4,levels.length);j++){PreparedRolls.Roll x=PreparedRolls.peek(snapshot.prepared,levels[j]);TextView t=new TextView(context);t.setTextColor(Color.WHITE);t.setBackgroundColor(0xff20332e);t.setGravity(Gravity.CENTER);t.setTextSize(11);t.setText("×"+x.multiplier+"\n"+x.a+","+x.b+"\n"+x.total()+"\n"+LandingTile.reference40(x.position));LayoutParams q=new LayoutParams(0,-2,1);q.setMargins(1,1,1,1);row.addView(t,q);}}
  }
 }

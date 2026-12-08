@@ -1,4 +1,4 @@
-name: MGM V149 observer APK
+name: MGM V150 observer APK
 on:
   push:
     branches: [staging/mgm-v113-observer-cloud]
@@ -55,6 +55,8 @@ jobs:
           java -cp /tmp/mgm-prepared PreparedRollsTest | tee prepared-test.txt
           javac -cp /tmp/mgm-prepared -d /tmp/mgm-prepared v113/tests/PreviousResultTest.java
           java -cp /tmp/mgm-prepared PreviousResultTest | tee -a prepared-test.txt
+          javac -cp /tmp/mgm-prepared -d /tmp/mgm-prepared v113/app/src/main/java/com/msa/mgmobserve/HudSpendClock.java v113/tests/HudSpendClockTest.java
+          java -cp /tmp/mgm-prepared HudSpendClockTest | tee -a prepared-test.txt
           javac -cp /tmp/mgm-tests -d /tmp/mgm-tests v113/tests/PegEVisibleTest.java
           java -cp /tmp/mgm-tests PegEVisibleTest | tee -a prepared-test.txt
           mkdir -p /tmp/mgm-bridge
@@ -129,7 +131,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir verified
-          APK=verified/MGM-V149-Observer-debug.apk
+          APK=verified/MGM-V150-Observer-debug.apk
           cp v113/app/build/outputs/apk/debug/app-debug.apk "$APK"
           unzip -t "$APK"
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs "$APK" | tee verified/signature.txt
@@ -154,5 +156,5 @@ jobs:
           BRANCH="builds/mgm-v113-observer-$GITHUB_RUN_ID"
           AUTH="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
           git -C verified -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $AUTH" push "https://github.com/$GITHUB_REPOSITORY.git" "HEAD:refs/heads/$BRANCH"
-          echo "APK download: https://github.com/$GITHUB_REPOSITORY/raw/refs/heads/$BRANCH/MGM-V149-Observer-debug.apk" >> "$GITHUB_STEP_SUMMARY"
+          echo "APK download: https://github.com/$GITHUB_REPOSITORY/raw/refs/heads/$BRANCH/MGM-V150-Observer-debug.apk" >> "$GITHUB_STEP_SUMMARY"
           cat verified/SHA256SUMS.txt >> "$GITHUB_STEP_SUMMARY"

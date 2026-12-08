@@ -5,7 +5,7 @@ import android.database.sqlite.*;
 import java.security.SecureRandom;
 /** Own simulation ledger; atomic state and receipt updates. Never enters RollStore or sync. */
 final class PreparedRollStore extends SQLiteOpenHelper {
- static final String PREF="mgm_simulation",AUTO="auto_commit";
+ static final String PREF="mgm_simulation",AUTO="auto_commit",HUD="hud_clock",MODE_EPOCH="mode_epoch";
  PreparedRollStore(Context c){super(c,"prepared_rolls_v1.db",null,2);}
  @Override public void onCreate(SQLiteDatabase d){
   d.execSQL("CREATE TABLE state(id INTEGER PRIMARY KEY CHECK(id=1),seed INTEGER NOT NULL,revision INTEGER NOT NULL CHECK(revision>=0),positions TEXT NOT NULL,streams TEXT)");
@@ -32,6 +32,9 @@ final class PreparedRollStore extends SQLiteOpenHelper {
    d.setTransactionSuccessful();return next;
   }finally{d.endTransaction();}
  }
- static boolean auto(Context c){return c.getSharedPreferences(PREF,0).getBoolean(AUTO,false);}
- static boolean auto(Context c,boolean value){return c.getSharedPreferences(PREF,0).edit().putBoolean(AUTO,value).commit();}
+ static int mode(Context c){SharedPreferences p=c.getSharedPreferences(PREF,0);return !p.getBoolean(AUTO,false)?0:p.getBoolean(HUD,false)?2:1;}
+ static long modeStamp(Context c){return (c.getSharedPreferences(PREF,0).getLong(MODE_EPOCH,0)<<2)|mode(c);}
+ static boolean auto(Context c){return mode(c)!=0;}
+ static boolean auto(Context c,boolean value){return setMode(c,value?1:0);}
+ static boolean setMode(Context c,int mode){if(mode<0||mode>2)throw new IllegalArgumentException("Invalid mode");SharedPreferences p=c.getSharedPreferences(PREF,0);if(mode(c)==mode)return true;long epoch=p.getLong(MODE_EPOCH,0);if(epoch<0||epoch>=(Long.MAX_VALUE>>>2))throw new IllegalStateException("Mode epoch exhausted");return p.edit().putBoolean(AUTO,mode!=0).putBoolean(HUD,mode==2).putLong(MODE_EPOCH,epoch+1).commit();}
 }

@@ -8,6 +8,7 @@ final class EventScan implements AutoCloseable {
  EventScan(Listener l){listener=l;}
  EventObserver.State current(){return tracker.current(SystemClock.elapsedRealtime());}
  EventObserver.State freshBoard(){long now=SystemClock.elapsedRealtime();return rawAt>=0&&now-rawAt<=1800&&raw.mode==EventObserver.Mode.BOARD&&current().mode==EventObserver.Mode.BOARD?raw:EventObserver.UNKNOWN;}
+ long freshBoardTimestamp(){return freshBoard().mode==EventObserver.Mode.BOARD?rawAt:-1;}
  boolean hasNonBoardEvidence(){long now=SystemClock.elapsedRealtime();return rawAt>=0&&now-rawAt<=1800&&raw.mode!=EventObserver.Mode.UNKNOWN&&raw.mode!=EventObserver.Mode.BOARD;}
  void reset(){epoch++;raw=EventObserver.UNKNOWN;rawAt=-1;tracker.reset();listener.state(EventObserver.UNKNOWN);}
  private List<EventObserver.Word> words(Text result,double x,double y,double w,double h,int iw,int ih){List<EventObserver.Word> out=new ArrayList<>();for(Text.TextBlock block:result.getTextBlocks())for(Text.Line line:block.getLines()){Rect r=line.getBoundingBox();if(r!=null)out.add(new EventObserver.Word(line.getText(),x+w*r.exactCenterX()/iw,y+h*r.exactCenterY()/ih));}return out;}

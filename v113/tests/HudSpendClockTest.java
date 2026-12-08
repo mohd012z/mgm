@@ -15,7 +15,7 @@ public final class HudSpendClockTest{
   two(c,24000,342,2,false); // gap
   ok(!c.feed(25500,true,340,2));ok(!c.feed(25500,true,340,2));ok(!c.feed(25600,true,340,2));ok(c.feed(26000,true,340,2));ok(!c.feed(26500,true,340,2));
   ok(!c.feed(27000,true,null,2));two(c,27500,338,2,false);
-  ok(!c.feed(28500,true,336,4));ok(!c.feed(29000,true,338,2));two(c,29500,336,2,true);
+  ok(!c.feed(28500,true,336,4));ok(!c.feed(29000,true,338,2));ok(!c.feed(29250,true,338,2));two(c,29500,336,2,true);
   for(int m:new int[]{1,2,3,5,10,20,50,100,200,500,1000}){c.reset();two(c,0,10000,m,false);for(int i=1;i<=8;i++)two(c,i*1500,10000-i*m,m,true);}
   System.out.println("PASS "+n+" HUD spend clock checks");
  }

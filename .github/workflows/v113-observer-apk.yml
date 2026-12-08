@@ -1,4 +1,4 @@
-name: MGM V133 observer APK
+name: MGM V140 observer APK
 on:
   push:
     branches: [staging/mgm-v113-observer-cloud]
@@ -46,6 +46,13 @@ jobs:
           java -cp /tmp/mgm-tests HudAnchorTest | tee hud-test.txt
           javac -cp /tmp/mgm-tests -d /tmp/mgm-tests v113/app/src/main/java/com/msa/mgmobserve/LandingTile.java v113/tests/LandingTileTest.java
           java -cp /tmp/mgm-tests LandingTileTest | tee landing-test.txt
+      - name: Sample checkpoint regression
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/mgm-replay
+          javac -d /tmp/mgm-replay v113/app/src/main/java/com/msa/mgmobserve/SampleReplayGuard.java v113/tests/SampleReplayGuardTest.java
+          java -cp /tmp/mgm-replay SampleReplayGuardTest | tee checkpoint-test.txt
       - name: Sample Dice regression
         shell: bash
         run: |
@@ -84,7 +91,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir verified
-          APK=verified/MGM-V133-Observer-debug.apk
+          APK=verified/MGM-V140-Observer-debug.apk
           cp v113/app/build/outputs/apk/debug/app-debug.apk "$APK"
           unzip -t "$APK"
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs "$APK" | tee verified/signature.txt
@@ -95,7 +102,7 @@ jobs:
           cmp v113/app/src/main/assets/sample_dice.json <(unzip -p "$APK" assets/sample_dice.json)
           (cd verified && sha256sum *.apk > SHA256SUMS.txt)
           printf '%s\n' "$GITHUB_SHA" > verified/source-commit.txt
-          cp recognition-test.txt event-test.txt screen-test.txt task-test.txt auto-test.txt overlay-test.txt grid-test.txt control-test.txt mask-test.txt hud-test.txt landing-test.txt sample-test.txt verified/
+          cp recognition-test.txt event-test.txt screen-test.txt task-test.txt auto-test.txt overlay-test.txt grid-test.txt control-test.txt mask-test.txt hud-test.txt landing-test.txt sample-test.txt checkpoint-test.txt verified/
       - name: Publish verified APK to isolated build branch
         env:
           GH_TOKEN: ${{ github.token }}
@@ -109,5 +116,5 @@ jobs:
           BRANCH="builds/mgm-v113-observer-$GITHUB_RUN_ID"
           AUTH="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
           git -C verified -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $AUTH" push "https://github.com/$GITHUB_REPOSITORY.git" "HEAD:refs/heads/$BRANCH"
-          echo "APK download: https://github.com/$GITHUB_REPOSITORY/raw/refs/heads/$BRANCH/MGM-V133-Observer-debug.apk" >> "$GITHUB_STEP_SUMMARY"
+          echo "APK download: https://github.com/$GITHUB_REPOSITORY/raw/refs/heads/$BRANCH/MGM-V140-Observer-debug.apk" >> "$GITHUB_STEP_SUMMARY"
           cat verified/SHA256SUMS.txt >> "$GITHUB_STEP_SUMMARY"

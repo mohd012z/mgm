@@ -91,9 +91,31 @@ public final class CaptureService extends Service {
   }else if(st.inventory==null||st.multiplier==null){hudStatus=" · HUD incomplete";}
   else if(hudSeq==0)hudStatus=" · HUD clock armed";
  }
+ private AlertDialog diceCorrection;
+ private NumberPicker makeDicePicker(){NumberPicker p=new NumberPicker(this);p.setMinValue(0);p.setMaxValue(6);p.setDisplayedValues(new String[]{"Pilih","1","2","3","4","5","6"});p.setWrapSelectorWheel(false);p.setDescendantFocusability(android.view.ViewGroup.FOCUS_BLOCK_DESCENDANTS);return p;}
+ private void openDiceCorrection(int multiplier){
+  if(!active||diceCorrection!=null||calibration!=null||calibrateRequested||PreparedRollStore.mode(this)!=1)return;
+  LinearLayout sides=new LinearLayout(this);sides.setPadding(dp(16),dp(8),dp(16),dp(8));
+  NumberPicker left=makeDicePicker(),right=makeDicePicker();
+  NumberPicker[] picks={left,right};String[] labels={"Dadu 1 · kiri skrin","Dadu 2 · kanan skrin"};
+  for(int i=0;i<2;i++){LinearLayout col=new LinearLayout(this);col.setOrientation(LinearLayout.VERTICAL);TextView label=new TextView(this);label.setText(labels[i]);col.addView(label);picks[i].setContentDescription(labels[i]);col.addView(picks[i]);sides.addView(col,new LinearLayout.LayoutParams(0,-2,1));}
+  AlertDialog d=new AlertDialog.Builder(this).setTitle("Semak dadu yang baru dibaling")
+   .setMessage("Pilih kedua-dua muka yang kau nampak. Kalau tak pasti, langkau.").setView(sides)
+   .setNegativeButton("Langkau",(view,which)->{}).setPositiveButton("Simpan",null).create();
+  Window window=d.getWindow();if(window==null)return;window.setType(WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY);
+  if(!recordingMode)window.addFlags(WindowManager.LayoutParams.FLAG_SECURE);
+  diceCorrection=d;
+  d.setOnDismissListener(view->{if(diceCorrection==d)diceCorrection=null;autoTracker.reset();hudClock.reset();});
+  try{d.show();Button save=d.getButton(AlertDialog.BUTTON_POSITIVE);save.setEnabled(false);
+   NumberPicker.OnValueChangeListener ready=(picker,oldValue,newValue)->save.setEnabled(left.getValue()>0&&right.getValue()>0);
+   left.setOnValueChangedListener(ready);right.setOnValueChangedListener(ready);
+   save.setOnClickListener(v->{int a=left.getValue(),b=right.getValue();if(a<1||a>6||b<1||b>6)return;d.dismiss();if(active)saveObservedDice(a,b,multiplier);});
+  }catch(WindowManager.BadTokenException | SecurityException ex){diceCorrection=null;show("Tak dapat buka popup edit dadu");}
+ }
+ private void saveObservedDice(int a,int b,int multiplier){try{LiveSimulationBridge.record(this,store,session,seq+1,a,b,multiplier);seq++;latestRollId=session+"-"+seq;audit("OBSERVATION_SAVED");if(preparedPanel!=null&&PreparedRollStore.mode(this)==1){preparedVisible=true;preparedToggle.setText("Show observed");preparedPanel.awaitConfirmedRoll(a,b,multiplier);}scheduleSimulationDrain();refreshLanding();diceStatus="Saved #"+seq;refreshCounts();lastA=a;lastB=b;rollGrid.add(new RollGrid.Entry(a,b,multiplier));renderGrid();renderDice();applyOverlay();show("Observed #"+seq+"\nDice "+a+" + "+b+" = "+(a+b)+"\nMultiplier ×"+multiplier+"\nSaved locally");}catch(Exception ex){show("Storage failed — capture stopped");stopSelf();}}
  private void frame(ImageReader r){
   try(Image im=r.acquireLatestImage()){
-   long now=SystemClock.elapsedRealtime();if(im==null||!active||r!=reader||now-lastFrame<125)return;lastFrame=now;
+   long now=SystemClock.elapsedRealtime();if(im==null||!active||diceCorrection!=null||r!=reader||now-lastFrame<125)return;lastFrame=now;
    Image.Plane p=im.getPlanes()[0];int stride=p.getRowStride(),px=p.getPixelStride();if(px!=4)return;
    Bitmap full=Bitmap.createBitmap(stride/px,height,Bitmap.Config.ARGB_8888);
    try{
@@ -111,13 +133,14 @@ public final class CaptureService extends Service {
      pair=AutoDice.locate(pixels,sw,sh);
     }finally{if(scaled!=null&&scaled!=clean&&scaled!=full)scaled.recycle();if(clean!=full)clean.recycle();}
     diceStatus=st.inventory==null||st.multiplier==null?"HUD incomplete":pair==null?"Searching faces":"Pair candidate";AutoDice.Observation obs=autoTracker.feed(now,true,st.inventory,st.multiplier,pair);
-    if(obs!=null){try{LiveSimulationBridge.record(this,store,session,seq+1,obs.a,obs.b,obs.multiplier);seq++;latestRollId=session+"-"+seq;audit("OBSERVATION_SAVED");if(preparedPanel!=null&&PreparedRollStore.mode(this)==1){preparedVisible=true;preparedToggle.setText("Show observed");preparedPanel.awaitConfirmedRoll(obs.a,obs.b,obs.multiplier);}scheduleSimulationDrain();refreshLanding();diceStatus="Saved #"+seq;refreshCounts();lastA=obs.a;lastB=obs.b;rollGrid.add(new RollGrid.Entry(obs.a,obs.b,obs.multiplier));renderGrid();renderDice();applyOverlay();show("Observed #"+seq+"\nDice "+obs.a+" + "+obs.b+" = "+(obs.a+obs.b)+"\nMultiplier ×"+obs.multiplier+"\nSaved locally");}catch(Exception ex){show("Storage failed — capture stopped");stopSelf();}}
-    else if(seq==0)show("AUTO · "+(st.inventory==null||st.multiplier==null?"waiting for HUD":"waiting for confirmed dice")+hudStatus);
+    if(obs!=null){saveObservedDice(obs.a,obs.b,obs.multiplier);}
+    else {Integer correction=autoTracker.takeManualReview();if(correction!=null){openDiceCorrection(correction);return;}}
+    if(obs==null&&seq==0)show("AUTO · "+(st.inventory==null||st.multiplier==null?"waiting for HUD":"waiting for confirmed dice")+hudStatus);
    }finally{full.recycle();}
   }catch(Exception e){autoTracker.reset();hudClock.reset();show("AUTO · frame unavailable");}
  }
  private final Runnable syncLoop=new Runnable(){public void run(){if(!active||!sync)return;if(!syncBusy){syncBusy=true;try{net.execute(()->{try{if(doctor!=null)doctor.flush(token);}catch(Exception e){android.util.Log.w("MGM","Compatibility sync pending");}try(ActivityJournal journal=new ActivityJournal(CaptureService.this)){journal.flush(token);}catch(Exception e){android.util.Log.w("MGM","Activity sync pending");}try{upload();}catch(Exception e){cloudStatus="Retry pending";android.util.Log.w("MGM","Sync pending; retry later");}finally{h.post(()->{syncBusy=false;refreshCounts();refreshAutoStatus();});}});}catch(RejectedExecutionException ignored){syncBusy=false;}}h.postDelayed(this,30000);}};
  private void upload()throws Exception{store.releaseThreshold();if(store.ready()==0){cloudStatus="Waiting for 10,000";return;}cloudStatus="Uploading";for(int batch=0;batch<10&&!Thread.currentThread().isInterrupted();batch++){if(!uploadBatch())break;}if("Uploading".equals(cloudStatus))cloudStatus="Queue checked";}
  private boolean uploadBatch()throws Exception{JSONArray rows=store.batch();if(rows.length()==0)return false;Set<String> sent=new HashSet<>();for(int i=0;i<rows.length();i++)sent.add(rows.getJSONObject(i).getString("id"));HttpURLConnection c=(HttpURLConnection)new URL(endpoint).openConnection();try{c.setInstanceFollowRedirects(false);c.setConnectTimeout(8000);c.setReadTimeout(8000);c.setRequestMethod("POST");c.setDoOutput(true);c.setRequestProperty("Content-Type","application/json");c.setRequestProperty("Authorization","Bearer "+token);try(OutputStream out=c.getOutputStream()){out.write(rows.toString().getBytes(StandardCharsets.UTF_8));}int status=c.getResponseCode();if(status!=200&&status!=409){cloudStatus=status==401?"Unauthorized":status==503?"Server unavailable":("HTTP "+status);return false;}try(InputStream in=status==200?c.getInputStream():c.getErrorStream()){if(in==null)return false;ByteArrayOutputStream b=new ByteArrayOutputStream();byte[] buf=new byte[2048];int n;while((n=in.read(buf))!=-1){if(b.size()+n>32768)return false;b.write(buf,0,n);}JSONArray ack=new JSONObject(b.toString("UTF-8")).getJSONArray("accepted");store.ack(ack,sent);cloudStatus=ack.length()>0?"Upload acknowledged":"No records acknowledged";return ack.length()>0;}}finally{c.disconnect();}}
- @Override public void onDestroy(){if(active)audit("CAPTURE_STOPPED");active=false;h.removeCallbacksAndMessages(null);if(eventScan!=null)eventScan.close();closeCalibration();if(display!=null)display.release();if(reader!=null)reader.close();if(projection!=null)projection.stop();if(ocr!=null)ocr.close();if(dice!=null){panel.removeView(dice);dice.destroy();dice=null;}if(panel!=null&&panel.isAttachedToWindow())wm.removeView(panel);simulationWorker.shutdownNow();net.shutdownNow();stopForeground(true);super.onDestroy();}
+ @Override public void onDestroy(){if(active)audit("CAPTURE_STOPPED");active=false;if(diceCorrection!=null)diceCorrection.dismiss();h.removeCallbacksAndMessages(null);if(eventScan!=null)eventScan.close();closeCalibration();if(display!=null)display.release();if(reader!=null)reader.close();if(projection!=null)projection.stop();if(ocr!=null)ocr.close();if(dice!=null){panel.removeView(dice);dice.destroy();dice=null;}if(panel!=null&&panel.isAttachedToWindow())wm.removeView(panel);simulationWorker.shutdownNow();net.shutdownNow();stopForeground(true);super.onDestroy();}
 }

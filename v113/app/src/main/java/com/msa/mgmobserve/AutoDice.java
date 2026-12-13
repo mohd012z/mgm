@@ -64,10 +64,12 @@ public final class AutoDice {
  public static final class Tracker {
   private Integer balance,mult,manualReview;private Pair prior,stablePair,baseline;private long last=-1,armedAt=-1,changedAt=-1;private int stable,empty;
   public void reset(){balance=mult=manualReview=null;prior=stablePair=baseline=null;last=armedAt=changedAt=-1;stable=empty=0;}
-  public void unavailable(long now,boolean confirmedEvent){if(confirmedEvent||last<0||now-last>1800)reset();}
+  public void unavailable(long now,boolean confirmedEvent){if(confirmedEvent||last<0||now-last>1800)reset();else{stable=0;stablePair=null;}}
   public Integer takeManualReview(){Integer value=manualReview;manualReview=null;return value;}
   public Observation feed(long now,boolean board,Integer inventory,Integer multiplier,Pair pair){
-   if(!board||inventory==null||inventory<0||multiplier==null||!Recognition.validMultiplier(multiplier)){reset();return null;}
+   if(!board||(inventory!=null&&inventory<0)||(multiplier!=null&&!Recognition.validMultiplier(multiplier))){reset();return null;}
+   // A brief incomplete board OCR frame cannot confirm a roll, but does not erase a recent spend.
+   if(inventory==null||multiplier==null){unavailable(now,false);return null;}
    if(last>=0&&now<=last)return null;if(last>=0&&now-last>1800)reset();last=now;
    if(balance==null){balance=inventory;mult=multiplier;baseline=pair;prior=pair;return null;}
    if(!multiplier.equals(mult)){reset();balance=inventory;mult=multiplier;baseline=pair;prior=pair;last=now;return null;}

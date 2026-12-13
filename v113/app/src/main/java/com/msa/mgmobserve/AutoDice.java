@@ -1,22 +1,57 @@
 package com.msa.mgmobserve;
 import java.util.*;
-/** Conservative visible, nearly front-facing dice candidate detector. No game process access. */
+/** Conservative visible dice candidate detector with a perspective fallback. No game process access. */
 public final class AutoDice {
  public static final class Die {public final int value,x,y,w,h;Die(int v,int x,int y,int w,int h){value=v;this.x=x;this.y=y;this.w=w;this.h=h;}}
  public static final class Pair {public final Die a,b;Pair(Die a,Die b){this.a=a;this.b=b;}}
  private static int add(int[] g,boolean[] seen,int[] q,int n,int p){if(!seen[p]&&g[p]>=180){seen[p]=true;q[n++]=p;}return n;}
+ // Normalize a conservative bright-face quadrilateral; reject degenerate silhouettes.
+ private static int[] rectify(int[] g,int w,int h,int[] xy,int bw,int bh){
+  double[] x=new double[4],y=new double[4];
+  for(int i=0;i<4;i++){x[i]=xy[i]%w;y[i]=xy[i]/w;}
+  double area=0;
+  for(int i=0;i<4;i++){
+   int j=(i+1)&3,k=(i+2)&3;
+   double ax=x[j]-x[i],ay=y[j]-y[i],bx=x[k]-x[j],by=y[k]-y[j];
+   if(ax*by-ay*bx<16||Math.hypot(ax,ay)<Math.min(bw,bh)*.30)return null;
+   area+=x[i]*y[j]-x[j]*y[i];
+  }
+  if(area<.82*bw*bh)return null;
+  double dx1=x[1]-x[2],dx2=x[3]-x[2],dx3=x[0]-x[1]+x[2]-x[3];
+  double dy1=y[1]-y[2],dy2=y[3]-y[2],dy3=y[0]-y[1]+y[2]-y[3];
+  double den=dx1*dy2-dx2*dy1;if(Math.abs(den)<16)return null;
+  double u=(dx3*dy2-dx2*dy3)/den,v=(dx1*dy3-dx3*dy1)/den;
+  if(Math.min(Math.min(1+u,1+v),1+u+v)<.45||Math.max(Math.max(1+u,1+v),1+u+v)>2.2)return null;
+  double a=x[1]-x[0]+u*x[1],b=x[3]-x[0]+v*x[3],d=y[1]-y[0]+u*y[1],e=y[3]-y[0]+v*y[3];
+  int[] face=new int[4096];
+  for(int j=0;j<64;j++)for(int i=0;i<64;i++){
+   double p=(i+.5)/64,q=(j+.5)/64,z=1+u*p+v*q;
+   int sx=(int)Math.round((a*p+b*q+x[0])/z),sy=(int)Math.round((d*p+e*q+y[0])/z);
+   if(sx<0||sx>=w||sy<0||sy>=h)return null;face[j*64+i]=g[sy*w+sx];
+  }
+  return face;
+ }
  public static Pair locate(int[] g,int w,int h){
   if(g==null||w<64||h<64||w>480||h>1100||g.length!=w*h)return null;
   // Broad board viewport, never a fixed dice box; excludes GO, WINS, inventory and top HUD.
   int top=(int)(h*.22),bottom=(int)(h*.755);boolean[] seen=new boolean[g.length];int[] q=new int[g.length];
   int min=Math.max(18,(int)(w*.035)),max=(int)(w*.24),checked=0;List<Die> found=new ArrayList<>();
   for(int start=top*w;start<bottom*w;start++){
-   if(seen[start]||g[start]<180)continue;int n=1,k=0,x0=w,y0=h,x1=0,y1=0;seen[start]=true;q[0]=start;
+   if(seen[start]||g[start]<180)continue;int[] corners={start,start,start,start};int minSum=Integer.MAX_VALUE,maxSum=Integer.MIN_VALUE,minDiff=Integer.MAX_VALUE,maxDiff=Integer.MIN_VALUE;int n=1,k=0,x0=w,y0=h,x1=0,y1=0;seen[start]=true;q[0]=start;
    while(k<n){int v=q[k++],x=v%w,y=v/w;x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);
+    int sum=x+y,diff=x-y;
+    if(sum<minSum){minSum=sum;corners[0]=v;}if(diff>maxDiff){maxDiff=diff;corners[1]=v;}
+    if(sum>maxSum){maxSum=sum;corners[2]=v;}if(diff<minDiff){minDiff=diff;corners[3]=v;}
     if(x>0)n=add(g,seen,q,n,v-1);if(x+1<w)n=add(g,seen,q,n,v+1);if(y>top)n=add(g,seen,q,n,v-w);if(y+1<bottom)n=add(g,seen,q,n,v+w);}
-   int bw=x1-x0+1,bh=y1-y0+1;if(bw<min||bh<min||bw>max||bh>max||bw/(double)bh<.8||bw/(double)bh>1.25||n<.60*bw*bh||x0==0||x1==w-1||y0==top||y1==bottom-1)continue;
-   if(++checked>64)return null;int[] face=new int[4096];for(int j=0;j<64;j++)for(int i=0;i<64;i++)face[j*64+i]=g[(y0+(int)((j+.5)*bh/64))*w+x0+(int)((i+.5)*bw/64)];
-   int pip=Recognition.pips(face,64,64);if(pip>0){found.add(new Die(pip,x0,y0,bw,bh));if(found.size()>2)return null;}
+   int bw=x1-x0+1,bh=y1-y0+1;if(bw<min||bh<min||bw>max||bh>max||bw/(double)bh<.52||bw/(double)bh>1.92||n<.40*bw*bh||x0==0||x1==w-1||y0==top||y1==bottom-1)continue;
+   if(++checked>64)return null;
+   int pip=0;
+   if(bw/(double)bh>=.8&&bw/(double)bh<=1.25&&n>=.60*bw*bh){
+    int[] face=new int[4096];for(int j=0;j<64;j++)for(int i=0;i<64;i++)face[j*64+i]=g[(y0+(int)((j+.5)*bh/64))*w+x0+(int)((i+.5)*bw/64)];
+    pip=Recognition.pips(face,64,64);
+   }
+   if(pip==0){int[] face=rectify(g,w,h,corners,bw,bh);if(face!=null)pip=Recognition.pips(face,64,64);}
+   if(pip>0){found.add(new Die(pip,x0,y0,bw,bh));if(found.size()>2)return null;}
   }
   if(found.size()!=2)return null;found.sort(Comparator.comparingInt(d->d.x));Die a=found.get(0),b=found.get(1);double size=Math.max(a.w,b.w);
   if(Math.min(a.w,b.w)/size<.70||Math.hypot(a.x+a.w*.5-b.x-b.w*.5,a.y+a.h*.5-b.y-b.h*.5)>size*5)return null;

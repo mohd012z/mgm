@@ -53,8 +53,8 @@ public final class AutoDice {
    if(pip==0){int[] face=rectify(g,w,h,corners,bw,bh);if(face!=null)pip=Recognition.pips(face,64,64);}
    if(pip>0){found.add(new Die(pip,x0,y0,bw,bh));if(found.size()>2)return null;}
   }
-  if(found.size()!=2)return null;found.sort(Comparator.comparingInt(d->d.x));Die a=found.get(0),b=found.get(1);double size=Math.max(a.w,b.w);
-  if(Math.min(a.w,b.w)/size<.70||Math.hypot(a.x+a.w*.5-b.x-b.w*.5,a.y+a.h*.5-b.y-b.h*.5)>size*5)return null;
+  if(found.size()!=2)return null;found.sort(Comparator.comparingDouble(d->d.x+d.w*.5));Die a=found.get(0),b=found.get(1);double size=Math.max(a.w,b.w);
+  if(b.x+b.w*.5-(a.x+a.w*.5)<Math.max(2,size*.10)||Math.min(a.w,b.w)/size<.70||Math.hypot(a.x+a.w*.5-b.x-b.w*.5,a.y+a.h*.5-b.y-b.h*.5)>size*5)return null;
   return new Pair(a,b);
  }
  static boolean near(Die a,Die b){return a.value==b.value&&Math.abs(a.x-b.x)<=Math.max(2,a.w*.08)&&Math.abs(a.y-b.y)<=Math.max(2,a.h*.08)&&Math.abs(a.w-b.w)<=Math.max(2,a.w*.10)&&Math.abs(a.h-b.h)<=Math.max(2,a.h*.10);}
@@ -62,22 +62,23 @@ public final class AutoDice {
  public static final class Observation {public final int a,b,multiplier;Observation(Pair p,int m){a=p.a.value;b=p.b.value;multiplier=m;}}
  /** Requires independently visible inventory spend, a changed/new pair, and three settled frames. */
  public static final class Tracker {
-  private Integer balance,mult;private Pair prior,stablePair,baseline;private long last=-1,armedAt=-1,changedAt=-1;private int stable,empty;
-  public void reset(){balance=mult=null;prior=stablePair=baseline=null;last=armedAt=changedAt=-1;stable=empty=0;}
+  private Integer balance,mult,manualReview;private Pair prior,stablePair,baseline;private long last=-1,armedAt=-1,changedAt=-1;private int stable,empty;
+  public void reset(){balance=mult=manualReview=null;prior=stablePair=baseline=null;last=armedAt=changedAt=-1;stable=empty=0;}
   public void unavailable(long now,boolean confirmedEvent){if(confirmedEvent||last<0||now-last>1800)reset();}
+  public Integer takeManualReview(){Integer value=manualReview;manualReview=null;return value;}
   public Observation feed(long now,boolean board,Integer inventory,Integer multiplier,Pair pair){
    if(!board||inventory==null||inventory<0||multiplier==null||!Recognition.validMultiplier(multiplier)){reset();return null;}
    if(last>=0&&now<=last)return null;if(last>=0&&now-last>1800)reset();last=now;
    if(balance==null){balance=inventory;mult=multiplier;baseline=pair;prior=pair;return null;}
    if(!multiplier.equals(mult)){reset();balance=inventory;mult=multiplier;baseline=pair;prior=pair;last=now;return null;}
    if(!inventory.equals(balance)){
-    long spend=(long)balance-inventory;balance=inventory;armedAt=spend==multiplier?now:-1;
+    manualReview=null;long spend=(long)balance-inventory;balance=inventory;armedAt=spend==multiplier?now:-1;
     stable=0;stablePair=null;if(armedAt<0){baseline=pair;changedAt=-1;}
    }
+   if(armedAt>=0&&now-armedAt>4500){manualReview=multiplier;armedAt=changedAt=-1;baseline=pair;}
    if(pair==null){if(++empty>=2){prior=null;stable=0;stablePair=null;}return null;}
    if(empty>=2||prior!=null&&!same(prior,pair)){changedAt=now;stable=0;}empty=0;prior=pair;
    if(!same(stablePair,pair)){stable=1;stablePair=pair;}else stable=Math.min(stable+1,3);
-   if(armedAt>=0&&now-armedAt>4500){armedAt=-1;baseline=pair;}
    if(armedAt<0||changedAt<0||Math.abs(changedAt-armedAt)>4500||stable<3)return null;
    // Never reuse the identical static baseline unless a disappearance/movement was actually seen.
    if(same(baseline,pair)&&changedAt<armedAt-1000)return null;

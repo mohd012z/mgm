@@ -3,6 +3,8 @@ import java.util.*;
 /** Bounded summary of confirmed observations or a separately instantiated synthetic session. */
 public final class RollGrid {
  public static final int LIMIT=500;
+ private static final int[] OBSERVED_LEVELS={1,2,3,5,10,20,50,100,200,500,1000};
+ public static int[] observedLevels(){return OBSERVED_LEVELS.clone();}
  public static int[] levels(boolean hr){return hr?new int[]{100,200,500,1000}:new int[]{1,2,3,5,10,20,50,100};}
  public static final class Entry {
   public final int a,b,multiplier;

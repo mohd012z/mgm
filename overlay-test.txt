@@ -1,0 +1,1 @@
+PASS 39 overlay geometry and video-transcribed screen checks

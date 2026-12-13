@@ -1,0 +1,1 @@
+PASS 9 video-derived OCR fixture assertions

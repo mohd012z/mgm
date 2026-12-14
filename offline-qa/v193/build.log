@@ -1,0 +1,5 @@
+Local re-verification of V193 archive (not GitHub CI):
+PASS 19 assertions: synthetic replay, boundaries, duplicate rejection, bounded history, recording clock
+PASS 47520 checks across 40 synthetic tiles, 36 pairs, 11 multipliers
+PASS 47520 checks across 40 synthetic tiles, 36 pairs, 11 multipliers
+Last line repeats exhaustive test through compiled JAR.

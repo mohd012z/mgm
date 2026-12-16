@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+const read=n=>readFileSync(new URL('../app/src/main/java/com/msa/mgmobserve/'+n+'.java',import.meta.url),'utf8');
+const main=read('MainActivity');
+assert.match(main,/button\("Makmal Token Offline"[^\n]*new OfflineTokenLabDialog\(this\)\.show\(\)/,'accessible only as separate lab');
+const runtime=read('OfflineTokenLabDialog')+read('OfflineTokenLab');
+assert.doesNotMatch(runtime,/MediaProjection|CaptureService|RollStore|https?:|Cloud|startService|sendBroadcast/);
+assert.match(runtime,/lab\.commit\(prepared\)/,'commit validated immutable prepared roll');
+assert.match(runtime,/Papan maya · bukan keputusan permainan live/);
+console.log('PASS separate offline token lab, unchanged observer, no game or network dependency');

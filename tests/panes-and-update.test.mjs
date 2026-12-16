@@ -1,0 +1,17 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+const get=n=>readFileSync(new URL('../app/src/main/java/com/msa/mgmobserve/'+n+'.java',import.meta.url),'utf8');
+const s=get('CaptureService'), m=get('MainActivity'), u=get('ObserveUpdates');
+assert.match(s,/dualPane=available>=dp\(340\)/);
+assert.match(s,/dualPane\?LinearLayout\.HORIZONTAL:LinearLayout\.VERTICAL/);
+assert.match(s,/dicePane\.addView\(sides\)/);
+assert.match(s,/tilePane\.addView\(chooser\.trigger\(\),/);
+assert.match(s,/shownFaces\[side\]!=position/);
+assert.match(s,/ValueAnimator\.areAnimatorsEnabled\(\)/);
+assert.match(m,/updates\.checkOnStart\(\)/);
+assert.match(u,/prefs\.getBoolean\("enabled",false\)/);
+assert.match(u,/now-last<DAY/);
+assert.match(u,/setInstanceFollowRedirects\(false\)/);
+assert.match(u,/Intent\.ACTION_VIEW,Uri\.parse\(ObserveReleasePolicy\.releasePage\(found\)\)/);
+assert.doesNotMatch(u,/PackageInstaller|REQUEST_INSTALL_PACKAGES|Authorization|startForegroundService/);
+console.log('PASS adaptive two-pane choice, user-triggered dice highlight, opt-in updater and no installation path');

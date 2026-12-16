@@ -1,0 +1,17 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+const get=n=>readFileSync(new URL('../app/src/main/java/com/msa/mgmobserve/'+n+'.java',import.meta.url),'utf8');
+const m=get('MainActivity');
+const entry=m.slice(m.indexOf('private void start()'),m.indexOf('@Override protected void onActivityResult'));
+const consent=m.slice(m.indexOf('@Override protected void onActivityResult'));
+assert.match(m,/button\("Start Observe".*this::start/);
+assert.match(entry,/refreshGameInstall\(\)/);
+assert.match(entry,/if\(!detected\.canObserve\(\)\)\{toast\(detected\.label\(\)\);return;\}/);
+assert.ok(entry.indexOf('canObserve()')<entry.indexOf('createScreenCaptureIntent()'));
+assert.doesNotMatch(entry,/setPositiveButton/);
+assert.match(consent,/if\(!detected\.canObserve\(\)\).*startForegroundService/s);
+assert.doesNotMatch(entry+consent,/GameRelaunch|getInstalledApplications|getInstalledPackages/);
+const manifest=readFileSync(new URL('../app/src/main/AndroidManifest.xml',import.meta.url),'utf8');
+assert.match(manifest,/<queries><package android:name="com.scopely.monopolygo"\/><\/queries>/);
+assert.doesNotMatch(manifest,/QUERY_ALL_PACKAGES|PACKAGE_USAGE_STATS|AccessibilityService/);
+console.log('PASS scoped install check at start and consent return, result visible, no app inventory');

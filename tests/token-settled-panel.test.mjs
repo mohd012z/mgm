@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+const src = n => readFileSync(new URL('../app/src/main/java/com/msa/mgmobserve/'+n+'.java',import.meta.url),'utf8');
+const s=src('CaptureService');
+const token=s.slice(s.indexOf('private void updateTokenLanding'),s.indexOf('private boolean commitVisualLanding'));
+const proof=s.slice(s.indexOf('private void confirmBoardFrame'),s.indexOf('private boolean captureVisible'));
+assert.match(token,/st\.goReady&&HudAnchor\.readyButton/);
+assert.match(s,/tokenLanding\.start\(\)\+rollSeenSum/);
+assert.match(token,/visibleLanding=-1/);
+assert.doesNotMatch(token,/store\.|upload|saveObservedDice/);
+assert.match(proof,/TokenLandingTracker\.sameBoard/);
+assert.match(s,/if\(retryPending&&obs==null\)\{suggestPending\(st\);return;\}/);
+assert.match(s,/sampleReview\(pixels,sw,sh,now,pair==null&&st\.goReady/);
+assert.match(s,/Semak kedua-dua cadangan muka atas.*Isi Dadu 2.*Isi Dadu 1/);
+assert.match(src('PendingDiceReview'),/if\(!hasPending\(\)\|\|edited\)return/);
+console.log('PASS captured-board guard, landed-to-panel wiring, correction stays a suggestion');

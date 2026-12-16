@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+const read=n=>readFileSync(new URL('../app/src/main/java/com/msa/mgmobserve/'+n+'.java',import.meta.url),'utf8');
+const s=read('CaptureService');
+const grid=s.slice(s.indexOf('private void renderGrid()'),s.indexOf('private interface IntChange'));
+assert.match(grid,/simulatedPreview\.dashboardCard\(m,referenceAnchor,pendingReview\.hasPending\(\)\|\|landingFreshness\.awaiting\(\),calculatedAfterRoll>=0\)/);
+assert.match(read('SimulatedPreview'),/verdictFor\(multiplier\)\);/);
+assert.match(s,/correctionTileFor\(existing,multiplier\)/);
+assert.match(s,/auditSimulation[\s\S]*?simulationAudit\.execute\(\(\)->\{/);
+assert.doesNotMatch(read('SimulatedPreview').split('public String title()')[1],/lastComparison/);
+console.log('PASS card placement, fresh correction binding and existing background audit');

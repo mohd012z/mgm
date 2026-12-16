@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+const read=n=>readFileSync(new URL('../app/src/main/java/com/msa/mgmobserve/'+n+'.java',import.meta.url),'utf8');
+const main=read('MainActivity');
+assert.match(main,/button\("Salin log bacaan".*this::copyReaderLog/,'copy action remains available when capture is stopped');
+const s=read('CaptureService');
+const overlay=s.slice(s.indexOf('private void openReaderLog'),s.indexOf('private void auditSimulation'));
+assert.match(overlay,/\.setNeutralButton\("Salin log".*ReaderLogClipboard\.copy/);
+assert.match(overlay,/FLAG_SECURE/,'do not relax screenshot protection');
+const copy=read('ReaderLogClipboard');
+assert.match(copy,/setPrimaryClip/);
+assert.doesNotMatch(copy,/sendOnce|startActivity|HttpURLConnection|getPrimaryClip|Token staging/);
+console.log('PASS local explicit copy, preserve screenshot controls, no network or clipboard read');

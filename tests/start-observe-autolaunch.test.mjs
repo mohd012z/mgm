@@ -1,0 +1,18 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+const src = n => readFileSync(new URL('../app/src/main/java/com/msa/mgmobserve/'+n+'.java',import.meta.url),'utf8');
+const m = src('MainActivity'), s = src('CaptureService');
+const entry = m.slice(m.indexOf('private void start()'), m.indexOf('@Override protected void onActivityResult'));
+assert.doesNotMatch(entry,/setPositiveButton|setTitle\("Monopoly GO dikesan"\)/,'no extra confirmation before system prompt');
+assert.match(entry,/CaptureService\.captureReady\(\)[\s\S]*?openMonopoly\(\)/,'existing capture opens game without a new system prompt');
+assert.match(entry,/startActivityForResult\(getSystemService\(MediaProjectionManager\.class\)\.createScreenCaptureIntent\(\),CAP\)/);
+assert.match(m,/r==CAP&&c==RESULT_OK&&data!=null/);
+assert.match(m,/putExtra\(CaptureService\.EXTRA_READY,ready\)/);
+const launch = m.slice(m.indexOf('private void maybeLaunchObservedGame()'),m.indexOf('private void toast('));
+assert.match(launch,/foreground && hasWindowFocus\(\)/);
+assert.match(launch,/captureReady\(\)/);
+assert.match(launch,/openMonopoly\(\)/);
+assert.match(m,/onStop\(\)[\s\S]*?observeLaunch\.cancel\(\)/);
+assert.match(s,/createVirtualDisplay[\s\S]*?if\(display==null\)[\s\S]*?makeOverlay\(\)[\s\S]*?captureReady=true;[\s\S]*?sendCaptureReady\(i,true\)/);
+assert.match(s,/catch\(Exception e\)\{captureReady=false;sendCaptureReady\(i,false\)/);
+console.log('PASS one-button path, system consent, ready callback, foreground-only launch, and failure path');

@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+const src=n=>readFileSync(new URL('../app/src/main/java/com/msa/mgmobserve/'+n+'.java',import.meta.url),'utf8');
+const s=src('CaptureService'),r=src('GameplayRecorder'),m=src('MainActivity');
+assert.match(s,/gameplay\.togglePause\(/);
+assert.match(s,/Simpan video/);
+assert.match(r,/clock\.mediaTime\(now\)/);
+assert.equal((r.match(/new MediaMuxer\(/g)||[]).length,1);
+assert.match(m,/onResume\(\).*?refresh\(\)/);
+assert.match(s,/suspendedBoard\.recheck\(/);
+console.log('PASS same recorder, save while paused, package status and visual recheck wiring');

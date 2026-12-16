@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+const src=(n)=>readFileSync(new URL('../app/src/main/java/com/msa/mgmobserve/'+n+'.java',import.meta.url),'utf8');
+const s=src('CaptureService'), ui=src('BoardCalibration');
+assert.match(s,/Tanda papan · Homografi V3/);
+assert.match(s,/boardCalibration=new BoardCalibration\(this,frame,simulationAudit,this::closeBoardFrame,this::applyBoardTile\)/);
+assert.match(ui,/if\(r.passed\(\)\)\{tile=r.tile;solved=r;accept.setEnabled\(true\);\}/);
+assert.match(s,/confirmBoardFrame\(now,st,full\);/);
+const check=s.slice(s.indexOf('private void confirmBoardFrame'),s.indexOf('private boolean captureVisible'));
+assert.match(check,/BoardFrameGuard\.decide/);
+assert.match(check,/if\(verdict==BoardFrameGuard.Decision.DISCARD\)/);
+assert.match(check,/geometryTile=referenceAnchor=tile/);
+assert.doesNotMatch(check,/saveObservedDice|store\.|upload\(/);
+assert.match(s,/Papan disemak: #/);
+assert.doesNotMatch(ui,/FileOutputStream|MediaStore|URL|HttpURLConnection/);
+console.log('PASS one-frame marking is wired to the existing reference button; no roll or image is saved');

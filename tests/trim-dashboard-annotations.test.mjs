@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+const s=readFileSync(new URL('../app/src/main/java/com/msa/mgmobserve/CaptureService.java',import.meta.url),'utf8');
+assert.match(s,/gridTitle\.setVisibility\(View\.GONE\)/);
+assert.match(s,/lastDiceSummary\.setVisibility\(View\.GONE\)/);
+assert.doesNotMatch(s,/(?:gridTitle|lastDiceSummary)\.setVisibility\([^)]*View\.VISIBLE/);
+assert.match(s,/panel\.addView\(rollGridView,/);
+assert.match(s,/panel\.addView\(chooseReferenceTile,/);
+assert.match(s,/panel\.addView\(resumeDiceReview,/);
+console.log('PASS marked heading and roll/history summary hidden; cards and two controls kept');

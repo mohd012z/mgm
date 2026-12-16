@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+const src = readFileSync(new URL('../app/src/main/java/com/msa/mgmobserve/CaptureService.java',import.meta.url),'utf8');
+const block = src.slice(src.indexOf(' private void readAutoBoard('),src.indexOf(' private void resetTokenTracking('));
+assert.match(src,/readAutoBoard\(full,st,now\);\s*updateTokenLanding\(full,st,now\)/);
+assert.match(src,/if\(st.mode!=EventObserver.Mode.BOARD\)\{clearAutoBoard\(\)/);
+assert.match(block,/generation!=boardReadGeneration\|\|epoch!=captureEpoch/);
+assert.match(block,/if\(age>650\)\{clearAutoBoard\(\);return;\}/);
+assert.match(block,/h.postDelayed\(expireAutoBoard/);
+assert.match(src,/elapsedRealtime\(\)-boardEvidenceAt>=900\)clearAutoBoard\(\)/);
+assert.doesNotMatch(block,/saveObservedDice|confirmObservedTile|persistReference|upload\(/);
+console.log('PASS: actual frame wiring, expiry, and no roll-store writes');

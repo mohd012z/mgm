@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+const read=n=>readFileSync(new URL('../app/src/main/java/com/msa/mgmobserve/'+n+'.java',import.meta.url),'utf8');
+const src=read('CaptureService');
+const part=(a,b)=>src.slice(src.indexOf(a),src.indexOf(b,src.indexOf(a)+1));
+const title=part('private void renderGrid','private interface IntChange');
+const last=part('private void renderLastDice','private void refreshLanding');
+const route=part('private void updateReferenceRoute','private void renderGrid');
+assert.match(title,/Rujukan petak/);
+assert.doesNotMatch(title,/lineFor\(|totalFor\(|\.title\(/);
+assert.doesNotMatch(last,/d\.a|d\.b/);
+assert.doesNotMatch(route,/totalFor\(|referenceRoute40\(/);
+assert.doesNotMatch(src,/String\.valueOf\(lastA\+lastB\)/);
+assert.match(title,/simulatedPreview\.dashboardCard\(m,referenceAnchor,pendingReview\.hasPending\(\)\|\|landingFreshness\.awaiting\(\),calculatedAfterRoll>=0\)/);
+assert.match(part('private void openDiceCorrection','private String auditSummary'),/makeDicePicker\(\)/);
+console.log('PASS dashboard omits totals and title clutter, with tile references, verdict and corrections intact');

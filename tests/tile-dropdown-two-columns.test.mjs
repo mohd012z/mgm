@@ -1,0 +1,18 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+const p='../app/src/main/java/com/msa/mgmobserve/';
+const read=x=>readFileSync(new URL(p+x+'.java',import.meta.url),'utf8');
+const service=read('CaptureService');
+const dialog=service.split('private void openDiceCorrection')[1].split('private String auditSummary')[0];
+assert.doesNotMatch(dialog,/Spinner landing/,'tile choice must not open the old one-column Spinner');
+assert.match(dialog,/makeDicePicker\(\)/,'retain the dice controls');
+assert.match(dialog,/TileChoiceDropdown chooser/,'two-column chooser wired into correction');
+assert.match(dialog,/int a=left.getSelectedItemPosition\(\),b=right.getSelectedItemPosition\(\),tile=chooser.selected\(\)/);
+assert.match(dialog,/pendingReview.draftTile\(chooser.selected\(\)\)/);
+const widget=read('TileChoiceDropdown');
+assert.match(widget,/LandingTile\.referenceIcon40\(tile\)/);
+assert.match(widget,/new ScrollView\(context\)/);
+assert.match(widget,/for\(int col=0;col<2;col\+\+\)/);
+assert.match(widget,/LandingTile.referenceName40\(tile\)/);
+assert.doesNotMatch(widget,/RollStore|saveObservedDice|startActivity/,'choosing a tile is not saving a roll');
+console.log('PASS two-column bounded dropdown, explicit Save, and preserved dice controls');

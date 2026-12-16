@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+const read=name=>readFileSync(new URL('../app/src/main/java/com/msa/mgmobserve/'+name+'.java',import.meta.url),'utf8');
+const s=read('CaptureService');
+assert.match(s,/store=new RollStore\(this\);[^\n]*restoreLastDice\(\)/,'restore last saved dice when projection starts');
+assert.match(s,/latestVisible\(\)/,'reuse corrected last saved observation');
+assert.match(s,/Balingan terakhir direkod/);
+assert.match(s,/Petak terakhir disahkan/);
+const restore=s.slice(s.indexOf('private void restoreLastDice('),s.indexOf('private void refreshSavedMatches('));
+assert.doesNotMatch(restore,/referenceAnchor\s*=|autoTracker\.feed|saveObservedDice|afterConfirmedRoll/,'history is not live or a new roll');
+console.log('PASS last saved/corrected dice restored separately from visible and historical tile');

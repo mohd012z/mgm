@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+const read=n=>readFileSync(new URL('../app/src/main/java/com/msa/mgmobserve/'+n+'.java',import.meta.url),'utf8');
+const capture=read('CaptureService'), db=read('RollStore');
+assert.match(capture,/cacheMatchesBefore\(snapshot\.id\)/,'existing local history indexed after loading the saved roll');
+assert.match(db,/INNER JOIN roll_corrections/,'only user-confirmed records qualify');
+assert.match(db,/r\.rowid < \(SELECT rowid FROM records WHERE id=\?\)/,'exclude current and newer rows');
+assert.match(capture,/Padanan lampau/,'label cache as past, not a future roll');
+assert.match(capture,/revision!=matchRevision/,'ignore stale lookup callbacks');
+console.log('PASS retroactive cache is wired to the saved roll and not to current tile');

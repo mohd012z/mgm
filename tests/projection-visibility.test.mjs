@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+const s=readFileSync(new URL('../app/src/main/java/com/msa/mgmobserve/CaptureService.java',import.meta.url),'utf8');
+assert.match(s,/onCapturedContentVisibilityChanged\(boolean visible\)\{setCaptureVisibility\(visible\);\}/);
+const gate=s.slice(s.indexOf('private void setCaptureVisibility'),s.indexOf('private void frame(ImageReader'));
+assert.match(gate,/captureVisible=visible/);
+assert.match(gate,/eventScan\.reset\(\)/);
+assert.doesNotMatch(gate,/referenceAnchor|pendingReview|createVirtualDisplay|getMediaProjection|onActivityResult|\.stop\(\)|stopSelf/);
+assert.match(s,/im==null\|\|!active\|\|!captureVisible\|\|r!=reader/);
+assert.equal((s.match(/createVirtualDisplay\(/g)??[]).length,1);
+assert.match(s,/if\(GameRelaunch\.launchTask\(this\)\)return;/);
+console.log('PASS hide pauses capture reads; return reuses projection without clearing panel state or prompting');

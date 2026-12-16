@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+const read = name => readFileSync(new URL('../app/src/main/java/com/msa/mgmobserve/'+name+'.java',import.meta.url),'utf8');
+const s=read('CaptureService'), sim=read('SimulatedPreview'), store=read('RollStore');
+const grid=s.slice(s.indexOf('private void renderGrid()'),s.indexOf('private interface IntChange'));
+assert.doesNotMatch(grid,/seq==0|pendingReview\.hasPending\(\)\)\)return/,'next grid must not disappear before first saved roll');
+assert.match(sim,/Next Roll · Simulasi/,'identify the next-roll grid');
+const confirm=s.slice(s.indexOf('private boolean commitVisualLanding'),s.indexOf('private void sampleReview',s.indexOf('private boolean commitVisualLanding')));
+assert.match(confirm,/store\.confirmObservedTile\(lastRecordedDice\.id,/,'late tile is attached to the exact observed roll');
+assert.match(store,/CONFLICT_IGNORE/,'late visual result cannot overwrite manual correction');
+assert.doesNotMatch(s,/simulatedPreview\.afterCorrectedRoll\(\)/,'editing an already committed observation cannot re-roll the simulation');
+console.log('PASS next-roll startup, single commit and exact visual-tile wiring');

@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+const read=n=>readFileSync(new URL('../app/src/main/java/com/msa/mgmobserve/'+n+'.java',import.meta.url),'utf8');
+const service=read('CaptureService'), store=read('RollStore'), exportSource=read('ReaderDiagnostics');
+assert.match(service,/liveReadout\.frame\(st\.inventory,st\.multiplier,captureEpoch,HudAnchor\.readyButton/);
+assert.match(service,/if\(seq>prevSeq\)\{\s*liveReadout\.confirm/);
+assert.match(service,/auditSimulation\(batch,latestRollId,automatic\)/);
+assert.match(service,/rollId",rollId/);
+assert.match(service,/store\.matchesObservedPair\(e\.id,e\.multiplier,e\.a,e\.b\)/);
+assert.match(store,/WHERE r\.id=\?/);
+assert.doesNotMatch(service,/putLong\(ref,/);
+const outgoing=exportSource.slice(exportSource.indexOf('String encryptedDiceLog'),exportSource.indexOf('private static boolean validFace'));
+assert.doesNotMatch(outgoing,/put\("rollId"/);
+console.log('PASS: only persisted live dice displayed; references checked against local corrected rows');

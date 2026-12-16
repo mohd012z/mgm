@@ -1,0 +1,12 @@
+# Synthetic observed frames, not gameplay predictions. Columns: ms balance ready die1 die2 expectedCommit
+100	60	true	1	2	-
+300	59	false	0	0	-
+450	59	true	4	5	-
+600	59	true	4	5	-
+750	59	true	4	5	4:5
+900	59	true	4	5	-
+1050	58	false	0	0	-
+1200	58	true	5	4	-
+1350	58	true	5	4	-
+1500	58	true	5	4	5:4
+1650	58	true	5	4	-

@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+const j=n=>readFileSync(new URL('../app/src/main/java/com/msa/mgmobserve/'+n+'.java',import.meta.url),'utf8');
+const main=j('MainActivity'),capture=j('CaptureService');
+assert.match(main,/button\("Lancar semula Monopoly GO".*this::relaunchMonopoly/);
+assert.match(main,/Settings\.ACTION_APPLICATION_DETAILS_SETTINGS,Uri\.fromParts\("package",TARGET,null\)/);
+assert.match(main,/getLaunchIntentForPackage\(TARGET\)/);
+assert.match(main,/setPositiveButton\("Buka semula".*openMonopoly/);
+assert.match(main,/onNewIntent\(Intent i\).*takeRestartRequest\(i\)/);
+assert.match(capture,/setAction\(MainActivity\.ACTION_RESTART_GUIDE\)/);
+assert.match(capture,/gameplay!=null&&gameplay\.isOpen\(\)[^\n]+Simpan rakaman dahulu/);
+assert.doesNotMatch(main+capture,/killBackgroundProcesses\(|forceStopPackage\(|clearApplicationUserData\(|Runtime\.getRuntime\(\)\.exec/);
+console.log('PASS user-controlled App info and reopen; no process bypass or data deletion');

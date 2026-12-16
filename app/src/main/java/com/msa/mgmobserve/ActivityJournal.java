@@ -1,0 +1,27 @@
+package com.msa.mgmobserve;
+import android.content.*;import android.database.Cursor;import android.database.DatabaseUtils;import android.database.sqlite.*;import java.net.*;import java.io.*;import java.nio.charset.StandardCharsets;import java.util.*;import org.json.*;
+/** Own allowlisted observer events; local log and bounded opt-in cloud outbox. */
+final class ActivityJournal extends SQLiteOpenHelper {
+ static final String URL_ACTIVITY="https://mgm-rolls-staging.ifxhelper.workers.dev/api/activity";
+ static final Set<String> CODES=Collections.unmodifiableSet(new HashSet<>(Arrays.asList(("ACTIVITY_UNKNOWN ACTIVITY_BOARD ACTIVITY_SHUTDOWN ACTIVITY_BANK_HEIST ACTIVITY_CHANCE ACTIVITY_COMMUNITY_CHEST ACTIVITY_JAIL ACTIVITY_WHEEL ACTIVITY_PARTNERS ACTIVITY_DIG ACTIVITY_PEG_E ACTIVITY_RACE ACTIVITY_REWARD ACTIVITY_QUICK_WINS ACTIVITY_SHOP ACTIVITY_LANDMARK_REPAIR ACTIVITY_LANDMARK_BUILD ACTIVITY_MARVEL_EXPRESS ACTIVITY_FRIENDS ACTIVITY_SESSION_ENDED CAPTURE_STARTED CAPTURE_STOPPED OBSERVATION_SAVED OBSERVATION_REJECTED SIMULATION_COMMITTED SIMULATION_RETRY SAMPLE_ADVANCED CAPTURE_TIMEOUT").split(" "))));
+ private static final Object LOCK=new Object();private final long game;private final int observer;
+ ActivityJournal(Context c){super(c.getApplicationContext(),"mgm_activity.db",null,1);game=CompatibilityDoctor.version(c);observer=CompatibilityDoctor.VERSION;}
+ @Override public void onCreate(SQLiteDatabase d){d.execSQL("CREATE TABLE events(seq INTEGER PRIMARY KEY AUTOINCREMENT,at_ms INTEGER NOT NULL,code TEXT NOT NULL)");d.execSQL("CREATE TABLE outbox(day TEXT NOT NULL,game INTEGER NOT NULL,observer INTEGER NOT NULL,code TEXT NOT NULL,PRIMARY KEY(day,game,observer,code)) WITHOUT ROWID");}
+ @Override public void onUpgrade(SQLiteDatabase d,int old,int next){throw new IllegalStateException("Unknown schema");}
+ private static String day(){java.text.SimpleDateFormat f=new java.text.SimpleDateFormat("yyyy-MM-dd",Locale.US);f.setTimeZone(TimeZone.getTimeZone("UTC"));return f.format(new Date());}
+ boolean record(String code,boolean sync){if(!CODES.contains(code))throw new IllegalArgumentException("Unknown diagnostic");synchronized(LOCK){SQLiteDatabase d=getWritableDatabase();d.beginTransaction();try{
+  ContentValues e=new ContentValues();e.put("at_ms",System.currentTimeMillis());e.put("code",code);d.insertOrThrow("events",null,e);
+  d.execSQL("DELETE FROM events WHERE seq NOT IN (SELECT seq FROM events ORDER BY seq DESC LIMIT 256)");
+  boolean queued=true;if(sync){String day=day();long exists=DatabaseUtils.longForQuery(d,"SELECT COUNT(*) FROM outbox WHERE day=? AND game=? AND observer=? AND code=?",new String[]{day,Long.toString(game),Integer.toString(observer),code});if(exists==0){if(DatabaseUtils.longForQuery(d,"SELECT COUNT(*) FROM outbox",null)>=256)queued=false;else{ContentValues v=new ContentValues();v.put("day",day);v.put("game",game);v.put("observer",observer);v.put("code",code);d.insertOrThrow("outbox",null,v);}}}
+  d.setTransactionSuccessful();return queued;
+ }finally{d.endTransaction();}}}
+ private static final class Batch {String day;long game;int observer;final ArrayList<String> codes=new ArrayList<>();}
+ private Batch batch(){synchronized(LOCK){SQLiteDatabase d=getReadableDatabase();Batch b=new Batch();try(Cursor c=d.rawQuery("SELECT day,game,observer FROM outbox ORDER BY day,game,observer LIMIT 1",null)){if(!c.moveToFirst())return null;b.day=c.getString(0);b.game=c.getLong(1);b.observer=c.getInt(2);}try(Cursor c=d.rawQuery("SELECT code FROM outbox WHERE day=? AND game=? AND observer=? ORDER BY code LIMIT 20",new String[]{b.day,Long.toString(b.game),Integer.toString(b.observer)})){while(c.moveToNext())b.codes.add(c.getString(0));}return b;}}
+ private void ack(Batch b){synchronized(LOCK){SQLiteDatabase d=getWritableDatabase();d.beginTransaction();try{for(String code:b.codes)d.delete("outbox","day=? AND game=? AND observer=? AND code=?",new String[]{b.day,Long.toString(b.game),Integer.toString(b.observer),code});d.setTransactionSuccessful();}finally{d.endTransaction();}}}
+ void flush(String token)throws Exception{if(token==null||token.length()<32||token.length()>200)return;Batch b=batch();if(b==null||b.codes.isEmpty())return;
+  JSONObject data=new JSONObject().put("game_version",b.game).put("observer_version",b.observer).put("codes",new JSONArray(b.codes));
+  HttpURLConnection c=(HttpURLConnection)new URL(URL_ACTIVITY).openConnection();try{c.setInstanceFollowRedirects(false);c.setConnectTimeout(5000);c.setReadTimeout(5000);c.setRequestMethod("POST");c.setDoOutput(true);c.setRequestProperty("Content-Type","application/json");c.setRequestProperty("Authorization","Bearer "+token);try(OutputStream o=c.getOutputStream()){o.write(data.toString().getBytes(StandardCharsets.UTF_8));}if(c.getResponseCode()!=200)throw new IOException("Diagnostic request not acknowledged");
+   ByteArrayOutputStream out=new ByteArrayOutputStream();try(InputStream in=c.getInputStream()){byte[] buf=new byte[1024];int n;while((n=in.read(buf))!=-1){if(out.size()+n>4096)throw new IOException("Diagnostic response too large");out.write(buf,0,n);}}
+   JSONArray accepted=new JSONObject(out.toString("UTF-8")).getJSONArray("accepted");Set<String> codes=new HashSet<>();for(int i=0;i<accepted.length();i++){Object x=accepted.get(i);if(!(x instanceof String)||!codes.add((String)x))throw new IOException("Diagnostic acknowledgment invalid");}if(!codes.equals(new HashSet<>(b.codes)))throw new IOException("Diagnostic acknowledgment incomplete");ack(b);
+  }finally{c.disconnect();}}
+}

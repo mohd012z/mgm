@@ -28,7 +28,9 @@ public final class QaActivity extends Activity {
         LinearLayout page = new LinearLayout(this); page.setOrientation(LinearLayout.VERTICAL); page.setPadding(dp(20),dp(24),dp(20),dp(20));
         root.addView(page, new FrameLayout.LayoutParams(-1,-1));
         page.addView(label("MGO · OFFLINE QA",24));
-        page.addView(label("Ujian paparan sahaja. Tiada data permainan sebenar.",14));
+        page.addView(label("Ujian paparan dan semakan rakaman tempatan.",14));
+        Button review = new Button(this); review.setText("Semak rakaman offline"); page.addView(review);
+        review.setOnClickListener(v -> startActivity(new android.content.Intent(this, ReviewActivity.class)));
         Button toggle = new Button(this); toggle.setText("Papar / sorok panel ujian"); page.addView(toggle);
         panel = new LinearLayout(this); panel.setOrientation(LinearLayout.VERTICAL); panel.setPadding(dp(16),dp(12),dp(16),dp(12));
         GradientDrawable bg = new GradientDrawable(); bg.setColor(0xff27354a); bg.setCornerRadius(dp(14)); panel.setBackground(bg); panel.setElevation(dp(8));

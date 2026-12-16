@@ -6,8 +6,8 @@ android {
         applicationId 'com.msa.offlineqa.v194'
         minSdk 26
         targetSdk 34
-        versionCode 194
-        versionName '1.94-offline-qa'
+        versionCode 195
+        versionName '1.95-offline-qa'
     }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
 }

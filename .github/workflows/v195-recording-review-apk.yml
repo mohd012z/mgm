@@ -1,0 +1,49 @@
+name: V195 Offline Recording Review APK
+on:
+  push:
+    branches: [staging/offline-recording-review]
+    paths:
+      - 'offline-qa/v193/android-lab/**'
+      - '.github/workflows/v195-recording-review-apk.yml'
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: offline-qa/v193/android-lab
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+          cache-disabled: true
+      - name: Regression tests
+        run: |
+          mkdir -p /tmp/qa-classes
+          javac --release 17 -d /tmp/qa-classes app/src/main/java/com/msa/offlineqa/FixturePanel.java app/src/main/java/com/msa/offlineqa/ReviewLedger.java tests/FixturePanelTest.java tests/ReviewLedgerTest.java
+          java -cp /tmp/qa-classes com.msa.offlineqa.FixturePanelTest
+          java -cp /tmp/qa-classes com.msa.offlineqa.ReviewLedgerTest
+      - name: Compile Android debug APK
+        run: |
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          SDKMANAGER="$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager"
+          if [ ! -x "$SDKMANAGER" ]; then SDKMANAGER="$(command -v sdkmanager || true)"; fi
+          test -n "$SDKMANAGER" && test -x "$SDKMANAGER"
+          export ANDROID_HOME="$SDK_ROOT"
+          "$SDKMANAGER" --sdk_root="$SDK_ROOT" "platforms;android-35" "build-tools;35.0.0"
+          gradle --no-daemon :app:assembleDebug
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose app/build/outputs/apk/debug/app-debug.apk
+          sha256sum app/build/outputs/apk/debug/app-debug.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MGO-V195-Offline-Recording-Review-debug
+          path: offline-qa/v193/android-lab/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 3

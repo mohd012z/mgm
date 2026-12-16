@@ -1,0 +1,5 @@
+sample_ms,display_status,detector_label,ground_truth,note
+0,REFERENCE_ONLY,,,synthetic unannotated
+1000,READING_SHOWN,circle,circle,synthetic correct
+2000,READING_SHOWN,triangle,circle,synthetic incorrect
+3000,UNCONFIRMED,,circle,synthetic unknown

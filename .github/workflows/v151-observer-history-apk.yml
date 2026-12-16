@@ -1,0 +1,49 @@
+name: MGM V151 full observer history APK
+on:
+  push:
+    branches: [staging/full-observer-history]
+    paths: ['v113/**', '.github/workflows/v151-observer-history-apk.yml']
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Historical aggregation and existing recognition tests
+        run: |
+          mkdir -p /tmp/mgm-history
+          javac --release 17 -d /tmp/mgm-history v113/app/src/main/java/com/msa/mgmobserve/HistoryDistribution.java v113/tests/HistoryDistributionTest.java v113/app/src/main/java/com/msa/mgmobserve/Recognition.java v113/tests/RecognitionTest.java v113/app/src/main/java/com/msa/mgmobserve/RollGrid.java v113/tests/RollGridTest.java
+          java -cp /tmp/mgm-history HistoryDistributionTest
+          java -cp /tmp/mgm-history RecognitionTest
+          java -cp /tmp/mgm-history RollGridTest
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+          cache-disabled: true
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: ''
+      - name: Compile full Android observer
+        working-directory: v113
+        run: |
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          SDKMANAGER="$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager"
+          if [ ! -x "$SDKMANAGER" ]; then SDKMANAGER="$(command -v sdkmanager || true)"; fi
+          test -n "$SDKMANAGER" && test -x "$SDKMANAGER"
+          export ANDROID_HOME="$SDK_ROOT"
+          "$SDKMANAGER" --sdk_root="$SDK_ROOT" "platforms;android-35" "build-tools;35.0.0"
+          gradle --no-daemon :app:assembleDebug
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose app/build/outputs/apk/debug/app-debug.apk
+          sha256sum app/build/outputs/apk/debug/app-debug.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MGM-V151-full-observer-history-debug
+          path: v113/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 3
